@@ -1,7 +1,6 @@
 import {
   ACCOUNT_PROFILE,
   formatCurrency,
-  formatOrderDate,
   getAccountBasePrefix,
   getAccountOrders,
 } from '../../scripts/account.js';
@@ -15,9 +14,91 @@ function getInitials(name) {
     .toUpperCase();
 }
 
+function getStatusKey(status) {
+  return `${status || ''}`
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function createBreadcrumb(prefix) {
+  const nav = document.createElement('nav');
+  nav.className = 'account-breadcrumb';
+  nav.setAttribute('aria-label', 'Breadcrumb');
+
+  const list = document.createElement('ol');
+
+  const homeItem = document.createElement('li');
+  const homeLink = document.createElement('a');
+  homeLink.href = `${prefix}/home`;
+  homeLink.textContent = 'Home';
+  homeItem.append(homeLink);
+
+  const accountItem = document.createElement('li');
+  accountItem.textContent = 'My Account';
+
+  list.append(homeItem, accountItem);
+  nav.append(list);
+  return nav;
+}
+
+function getOrderPreviewImages(orders) {
+  return orders
+    .flatMap((order) => order.items || [])
+    .map((item) => item.image)
+    .filter((image, index, list) => image && list.indexOf(image) === index)
+    .slice(0, 3);
+}
+
+function createHeroSection(images) {
+  const hero = document.createElement('section');
+  hero.className = 'account-hero';
+
+  const text = document.createElement('div');
+  text.className = 'account-hero-text';
+
+  const heading = document.createElement('h1');
+  heading.className = 'account-title';
+  heading.textContent = 'My Account';
+
+  const subtitle = document.createElement('p');
+  subtitle.className = 'account-subtitle';
+  subtitle.textContent = 'Manage your profile, orders and more.';
+
+  text.append(heading, subtitle);
+
+  const visual = document.createElement('div');
+  visual.className = 'account-hero-visual';
+
+  images.forEach((image) => {
+    const preview = document.createElement('img');
+    preview.className = 'account-hero-book';
+    preview.src = image;
+    preview.alt = 'Book cover';
+    preview.loading = 'lazy';
+    preview.decoding = 'async';
+    visual.append(preview);
+  });
+
+  if (!images.length) {
+    const fallback = document.createElement('span');
+    fallback.className = 'account-hero-fallback';
+    fallback.textContent = '📚';
+    visual.append(fallback);
+  }
+
+  hero.append(text, visual);
+  return hero;
+}
+
 function createProfileCard() {
   const card = document.createElement('section');
   card.className = 'account-card account-profile';
+
+  const title = document.createElement('h2');
+  title.className = 'account-card-title';
+  title.textContent = 'Profile Information';
 
   const header = document.createElement('div');
   header.className = 'account-profile-header';
@@ -29,15 +110,22 @@ function createProfileCard() {
   const details = document.createElement('div');
   details.className = 'account-profile-details';
 
-  const name = document.createElement('h2');
+  const name = document.createElement('p');
+  name.className = 'account-profile-name';
   name.textContent = ACCOUNT_PROFILE.name;
 
   const email = document.createElement('p');
+  email.className = 'account-profile-email';
   email.textContent = ACCOUNT_PROFILE.email;
 
   details.append(name, email);
 
-  header.append(avatar, details);
+  const editButton = document.createElement('a');
+  editButton.className = 'account-edit-btn';
+  editButton.href = '#';
+  editButton.textContent = 'Edit';
+
+  header.append(avatar, details, editButton);
 
   const list = document.createElement('dl');
   list.className = 'account-meta-list';
@@ -53,7 +141,7 @@ function createProfileCard() {
     list.append(term, detail);
   });
 
-  card.append(header, list);
+  card.append(title, header, list);
   return card;
 }
 
@@ -62,6 +150,7 @@ function createQuickLinksCard(ordersUrl) {
   card.className = 'account-card account-quick-links';
 
   const title = document.createElement('h2');
+  title.className = 'account-card-title';
   title.textContent = 'Quick Links';
 
   const list = document.createElement('div');
@@ -114,156 +203,66 @@ function createQuickLinksCard(ordersUrl) {
   return card;
 }
 
-function createStatusBadge(status) {
-  const statusClassName = `${status || 'processing'}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  const badge = document.createElement('span');
-  badge.className = `account-status account-status-${statusClassName}`;
-  badge.textContent = status;
-  return badge;
-}
-
-function createRecentOrders(orders, ordersUrl) {
+function createOrderSummaryCard(orders, ordersUrl) {
   const card = document.createElement('section');
-  card.className = 'account-card account-recent-orders';
+  card.className = 'account-card account-summary';
 
   const header = document.createElement('div');
-  header.className = 'account-recent-orders-header';
+  header.className = 'account-summary-header';
 
   const title = document.createElement('h2');
-  title.textContent = 'Recent Orders';
+  title.className = 'account-card-title';
+  title.textContent = 'Order Summary';
+
+  const description = document.createElement('p');
+  description.textContent = 'A quick overview of your activity';
+
+  header.append(title, description);
+
+  const totalOrders = orders.length;
+  const activeOrders = orders.filter((order) => {
+    const statusKey = getStatusKey(order.status);
+    return !['delivered', 'cancelled', 'canceled', 'canclled'].includes(statusKey);
+  }).length;
+  const totalSpent = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+  const stats = document.createElement('div');
+  stats.className = 'account-summary-stats';
+  [
+    ['Total Orders', String(totalOrders)],
+    ['Active Orders', String(activeOrders)],
+    ['Total Spent', formatCurrency(totalSpent)],
+  ].forEach(([label, value]) => {
+    const stat = document.createElement('div');
+    stat.className = 'account-summary-stat';
+    const statValue = document.createElement('p');
+    statValue.className = 'account-summary-value';
+    statValue.textContent = value;
+    const statLabel = document.createElement('p');
+    statLabel.className = 'account-summary-label';
+    statLabel.textContent = label;
+    stat.append(statValue, statLabel);
+    stats.append(stat);
+  });
 
   const viewAll = document.createElement('a');
+  viewAll.className = 'account-summary-btn';
   viewAll.href = ordersUrl;
-  viewAll.textContent = 'View All Orders';
+  viewAll.textContent = 'View All Orders →';
 
-  header.append(title, viewAll);
-
-  if (!orders.length) {
-    const empty = document.createElement('p');
-    empty.className = 'account-orders-empty';
-    empty.textContent = 'No recent orders found in local storage.';
-    card.append(header, empty);
-    return card;
-  }
-
-  const table = document.createElement('table');
-  table.className = 'account-orders-table';
-
-  const tableHead = document.createElement('thead');
-  const headRow = document.createElement('tr');
-  ['Order ID', 'Date', 'Items', 'Total', 'Status', 'Action'].forEach((label) => {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.textContent = label;
-    headRow.append(th);
-  });
-  tableHead.append(headRow);
-
-  const tableBody = document.createElement('tbody');
-  orders.forEach((order) => {
-    const row = document.createElement('tr');
-
-    const action = document.createElement('a');
-    action.href = `${ordersUrl}#${order.orderId}`;
-    action.textContent = 'View Details';
-
-    const statusCell = document.createElement('td');
-    statusCell.append(createStatusBadge(order.status));
-
-    row.append(
-      Object.assign(document.createElement('td'), { textContent: order.orderId }),
-      Object.assign(document.createElement('td'), { textContent: formatOrderDate(order.date) }),
-      Object.assign(document.createElement('td'), { textContent: String(order.itemsCount) }),
-      Object.assign(document.createElement('td'), { textContent: formatCurrency(order.total) }),
-      statusCell,
-      Object.assign(document.createElement('td'), { className: 'account-row-action' }),
-    );
-
-    row.lastElementChild.append(action);
-    tableBody.append(row);
-  });
-
-  table.append(tableHead, tableBody);
-
-  const mobileList = document.createElement('ul');
-  mobileList.className = 'account-recent-orders-mobile';
-
-  orders.forEach((order) => {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = `${ordersUrl}#${order.orderId}`;
-
-    const icon = document.createElement('img');
-    icon.src = '/icons/book.svg';
-    icon.alt = '';
-
-    const details = document.createElement('div');
-    details.className = 'account-mobile-order-details';
-
-    const topLine = document.createElement('p');
-    topLine.textContent = order.orderId;
-
-    const meta = document.createElement('p');
-    meta.textContent = `${formatOrderDate(order.date)} · ${order.itemsCount} items`;
-
-    details.append(topLine, meta);
-
-    const amount = document.createElement('div');
-    amount.className = 'account-mobile-order-amount';
-
-    const total = document.createElement('p');
-    total.textContent = formatCurrency(order.total);
-
-    amount.append(total, createStatusBadge(order.status));
-
-    link.append(icon, details, amount);
-    item.append(link);
-    mobileList.append(item);
-  });
-
-  card.append(header, table, mobileList);
+  card.append(header, stats, viewAll);
   return card;
-}
-
-function createBreadcrumb(prefix) {
-  const nav = document.createElement('nav');
-  nav.className = 'account-breadcrumb';
-  nav.setAttribute('aria-label', 'Breadcrumb');
-
-  const list = document.createElement('ol');
-  const homeItem = document.createElement('li');
-  const homeLink = document.createElement('a');
-  homeLink.href = `${prefix}/home`;
-  homeLink.textContent = 'Home';
-
-  const accountItem = document.createElement('li');
-  accountItem.textContent = 'My account';
-
-  homeItem.append(homeLink);
-  list.append(homeItem, accountItem);
-  nav.append(list);
-  return nav;
 }
 
 export default function decorate(block) {
   const prefix = getAccountBasePrefix();
   const ordersUrl = `${prefix}/account-orders`;
   const orders = getAccountOrders();
+  const previewImages = getOrderPreviewImages(orders);
 
   block.textContent = '';
   const wrapper = document.createElement('div');
   wrapper.className = 'account-overview-view';
-
-  const heading = document.createElement('h1');
-  heading.className = 'account-title';
-  heading.textContent = 'My Account';
-
-  const subtitle = document.createElement('p');
-  subtitle.className = 'account-subtitle';
-  subtitle.textContent = 'Manage your profile, orders and more.';
 
   const topGrid = document.createElement('div');
   topGrid.className = 'account-top-grid';
@@ -271,10 +270,9 @@ export default function decorate(block) {
 
   wrapper.append(
     createBreadcrumb(prefix),
-    heading,
-    subtitle,
+    createHeroSection(previewImages),
     topGrid,
-    createRecentOrders(orders, ordersUrl),
+    createOrderSummaryCard(orders, ordersUrl),
   );
 
   block.append(wrapper);

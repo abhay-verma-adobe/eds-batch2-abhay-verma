@@ -4,12 +4,17 @@
   width: 100%;
   min-width: 0;
   margin: 0 auto;
-  padding: 24px 20px 56px;
+  padding: 22px 20px 46px;
   color: var(--booknest-warm-espresso);
 }
 
+.account-overview .account-overview-view {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
 .account-overview .account-breadcrumb {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .account-overview .account-breadcrumb ol {
@@ -19,19 +24,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .account-overview .account-breadcrumb li {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--booknest-warm-espresso);
 }
 
 .account-overview .account-breadcrumb li + li::before {
   content: '›';
-  color: rgb(62 39 35 / 65%);
+  color: rgb(62 39 35 / 60%);
 }
 
 .account-overview .account-breadcrumb a:any-link {
@@ -39,45 +43,97 @@
   text-decoration: none;
 }
 
+.account-overview .account-hero {
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  border: 1px solid #ebdfd0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdfa 0%, #fff8f0 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+
 .account-overview .account-title {
-  font-family: var(--heading-font-family);
-  font-size: 3.2rem;
-  color: var(--booknest-warm-espresso);
   margin: 0;
+  font-family: var(--heading-font-family);
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--booknest-autumn-rust);
 }
 
 .account-overview .account-subtitle {
-  margin: 0 0 22px;
-  font-size: 28px;
-  opacity: 0.8;
+  margin: 4px 0 0;
+  font-size: 0.98rem;
+  max-width: 42ch;
+  color: rgb(47 47 47 / 88%);
+}
+
+.account-overview .account-hero-motto {
+  margin: 8px 0 0;
+  font-family: var(--heading-font-family);
+  font-size: 1.7rem;
+  color: var(--booknest-warm-espresso);
+  line-height: 1.06;
+  white-space: pre-line;
+}
+
+.account-overview .account-hero-visual {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 90px;
+}
+
+.account-overview .account-hero-book {
+  width: 52px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e7d7c3;
+  background: #fff;
+  box-shadow: 0 4px 10px rgb(62 39 35 / 12%);
+}
+
+.account-overview .account-hero-fallback {
+  font-size: 36px;
 }
 
 .account-overview .account-top-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  align-items: start;
-  margin-bottom: 18px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
 .account-overview .account-card {
   min-width: 0;
-  background: #fffdf9;
   border: 1px solid #ebdfd0;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgb(62 39 35 / 8%);
+  background: #fffdf9;
+  box-shadow: 0 3px 10px rgb(62 39 35 / 8%);
+}
+
+.account-overview .account-card-title {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--booknest-charcoal);
 }
 
 .account-overview .account-profile {
-  padding: 18px 20px 10px;
+  padding: 14px;
 }
 
 .account-overview .account-profile-header {
+  margin-top: 10px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 16px;
+  gap: 10px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #ebdfd0;
 }
 
@@ -85,396 +141,232 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: #ffe1c5;
   color: var(--booknest-autumn-rust);
+  font-size: 1.3rem;
   font-weight: 700;
-  font-size: 28px;
 }
 
-.account-overview .account-profile-details h2 {
+.account-overview .account-profile-name,
+.account-overview .account-profile-email {
   margin: 0;
-  font-family: var(--body-font-family);
-  font-size: 25px;
+}
+
+.account-overview .account-profile-name {
+  font-size: 1.1rem;
   font-weight: 700;
-  line-height: 1.2;
   color: var(--booknest-charcoal);
 }
 
-.account-overview .account-profile-details p {
-  margin: 2px 0 0;
-  font-size: 20px;
-  overflow-wrap: anywhere;
+.account-overview .account-profile-email {
+  margin-top: 2px;
+  font-size: 0.9rem;
   color: rgb(47 47 47 / 75%);
+  overflow-wrap: anywhere;
+}
+
+.account-overview .account-edit-btn:any-link {
+  border: 1px solid var(--booknest-autumn-rust);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  color: var(--booknest-autumn-rust);
+  text-decoration: none;
+  font-weight: 700;
 }
 
 .account-overview .account-meta-list {
+  margin: 0;
+  padding: 12px 0 2px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 18px;
-  margin: 0;
-  padding: 14px 0 8px;
+  gap: 8px 14px;
 }
 
 .account-overview .account-meta-list dt,
 .account-overview .account-meta-list dd {
   margin: 0;
-  font-size: 20px;
+  font-size: 0.92rem;
 }
 
 .account-overview .account-meta-list dt {
   color: var(--booknest-charcoal);
-  font-weight: 500;
 }
 
 .account-overview .account-meta-list dd {
   justify-self: end;
   text-align: right;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-  color: rgb(47 47 47 / 85%);
+  font-weight: 600;
+  color: rgb(47 47 47 / 82%);
 }
 
 .account-overview .account-quick-links {
   padding: 14px;
 }
 
-.account-overview .account-quick-links h2,
-.account-overview .account-recent-orders h2 {
-  margin: 0;
-  font-family: var(--body-font-family);
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--booknest-charcoal);
-}
-
 .account-overview .account-links-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  gap: 9px;
+  margin-top: 10px;
 }
 
 .account-overview .account-quick-link:any-link {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
   align-items: center;
-  gap: 10px;
   border: 1px solid #ebdfd0;
   border-radius: 10px;
   background: #fff;
   text-decoration: none;
   color: inherit;
-  padding: 12px;
+  padding: 10px;
 }
 
 .account-overview .account-quick-link-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+}
+
+.account-overview .account-quick-link-text h3,
+.account-overview .account-quick-link-text p {
+  margin: 0;
 }
 
 .account-overview .account-quick-link-text h3 {
-  margin: 0;
-  font-family: var(--body-font-family);
-  font-size: 24px;
+  font-size: 0.98rem;
   font-weight: 700;
-  line-height: 1.2;
   color: var(--booknest-charcoal);
 }
 
 .account-overview .account-quick-link-text p {
-  margin: 2px 0 0;
-  font-size: 17px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  color: rgb(47 47 47 / 75%);
+  margin-top: 1px;
+  font-size: 0.82rem;
+  color: rgb(47 47 47 / 74%);
 }
 
 .account-overview .account-quick-link-chevron {
-  color: rgb(47 47 47 / 55%);
-  font-size: 32px;
-  line-height: 1;
+  font-size: 1.6rem;
+  color: rgb(47 47 47 / 52%);
 }
 
-.account-overview .account-recent-orders {
+.account-overview .account-summary {
+  margin-bottom: 14px;
   padding: 14px;
 }
 
-.account-overview .account-recent-orders-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.account-overview .account-recent-orders-header a:any-link {
-  font-size: 17px;
-  color: var(--booknest-autumn-rust);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.account-overview .account-orders-empty {
-  margin: 0;
-  padding: 12px 0 2px;
-  font-size: 18px;
-  color: rgb(47 47 47 / 75%);
-}
-
-.account-overview .account-orders-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.account-overview .account-orders-table th,
-.account-overview .account-orders-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid #ebdfd0;
-  vertical-align: middle;
-  text-align: left;
-  font-size: 18px;
-}
-
-.account-overview .account-orders-table th {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  font-size: 16px;
+.account-overview .account-summary-header p {
+  margin: 2px 0 0;
+  font-size: 0.87rem;
   color: rgb(47 47 47 / 72%);
-  font-weight: 700;
-  background: #fff8ee;
 }
 
-.account-overview .account-row-action a:any-link {
+.account-overview .account-summary-stats {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.account-overview .account-summary-stat {
+  border: 1px solid #ebdfd0;
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 10px;
+}
+
+.account-overview .account-summary-value,
+.account-overview .account-summary-label {
+  margin: 0;
+}
+
+.account-overview .account-summary-value {
   color: var(--booknest-autumn-rust);
-  font-weight: 600;
-  text-decoration: underline;
+  font-size: 1.35rem;
+  font-weight: 800;
 }
 
-.account-overview .account-status {
+.account-overview .account-summary-label {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: rgb(47 47 47 / 72%);
+}
+
+.account-overview .account-summary-btn:any-link {
+  margin-top: 12px;
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 16px;
-  font-weight: 600;
-  border: 1px solid transparent;
-}
-
-.account-overview .account-status-processing {
-  color: #8e5a00;
-  background: #ffefc8;
-  border-color: #f4d78d;
-}
-
-.account-overview .account-status-shipped {
-  color: #5f3b20;
-  background: #ffe3cc;
-  border-color: #e5b488;
-}
-
-.account-overview .account-status-out-for-delivery {
-  color: #1f4f8f;
-  background: #deedff;
-  border-color: #9ec6f7;
-}
-
-.account-overview .account-status-delivered {
-  color: #1f6b2c;
-  background: #dcf3df;
-  border-color: #9fd2a8;
-}
-
-.account-overview .account-status-cancelled,
-.account-overview .account-status-canceled,
-.account-overview .account-status-canclled {
-  color: #8b2b2b;
-  background: #ffe1e1;
-  border-color: #f0aaaa;
-}
-
-.account-overview .account-recent-orders-mobile {
-  display: none;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.account-overview .account-recent-orders-mobile li + li {
-  border-top: 1px solid #ebdfd0;
-}
-
-.account-overview .account-recent-orders-mobile a:any-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  padding: 12px 0;
-  color: inherit;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--booknest-warm-espresso);
+  background: var(--booknest-warm-espresso);
+  color: var(--booknest-warm-ivory);
   text-decoration: none;
-}
-
-.account-overview .account-recent-orders-mobile img {
-  width: 24px;
-  height: 24px;
-}
-
-.account-overview .account-mobile-order-details p,
-.account-overview .account-mobile-order-amount p {
-  margin: 0;
-}
-
-.account-overview .account-mobile-order-amount {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.account-overview .account-mobile-order-amount p {
-  font-size: 18px;
   font-weight: 700;
+  padding: 8px 14px;
 }
 
-.account-overview .account-mobile-order-details p:first-child {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.account-overview .account-mobile-order-details p:last-child {
-  margin-top: 2px;
-  font-size: 15px;
-  color: rgb(47 47 47 / 72%);
-}
-
-.account-overview .account-mobile-order-amount .account-status {
-  font-size: 13px;
-  padding: 2px 8px;
-}
-
-@media (width <= 1199px) {
-  .account-overview {
-    max-width: 768px;
-  }
-
+@media (width <= 991px) {
   .account-overview .account-title {
-    font-size: 3rem;
+    font-size: 2.2rem;
   }
 
-  .account-overview .account-subtitle {
-    font-size: 24px;
+  .account-overview .account-hero-motto {
+    font-size: 1.45rem;
   }
 
   .account-overview .account-top-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 
-  .account-overview .account-links-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .account-overview .account-orders-table {
-    display: none;
-  }
-
-  .account-overview .account-recent-orders-mobile {
-    display: block;
+  .account-overview .account-summary-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (width <= 767px) {
   .account-overview {
-    max-width: 430px;
-    padding: 18px 10px 40px;
+    padding: 16px 10px 32px;
   }
 
   .account-overview .account-title {
-    font-size: 2.6rem;
+    font-size: 1.9rem;
   }
 
   .account-overview .account-subtitle {
-    margin-bottom: 14px;
-    font-size: 21px;
+    font-size: 0.92rem;
   }
 
-  .account-overview .account-profile {
+  .account-overview .account-hero {
+    grid-template-columns: 1fr;
+    gap: 10px;
     padding: 12px;
   }
 
-  .account-overview .account-profile-header {
-    gap: 10px;
-    padding-bottom: 12px;
+  .account-overview .account-hero-motto {
+    margin-top: 6px;
+    font-size: 1.3rem;
   }
 
-  .account-overview .account-avatar {
-    width: 52px;
-    height: 52px;
-    font-size: 22px;
-  }
-
-  .account-overview .account-profile-details h2 {
-    font-size: 23px;
-  }
-
-  .account-overview .account-profile-details p {
-    font-size: 16px;
-  }
-
-  .account-overview .account-meta-list dt,
-  .account-overview .account-meta-list dd {
-    font-size: 17px;
+  .account-overview .account-hero-visual {
+    justify-content: flex-start;
   }
 
   .account-overview .account-meta-list {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
     gap: 4px 0;
   }
 
   .account-overview .account-meta-list dd {
     justify-self: start;
     text-align: left;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
-  .account-overview .account-quick-links,
-  .account-overview .account-recent-orders {
-    padding: 12px;
-  }
-
-  .account-overview .account-quick-links h2,
-  .account-overview .account-recent-orders h2 {
-    font-size: 30px;
-  }
-
-  .account-overview .account-links-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .account-overview .account-quick-link {
-    padding: 10px;
-  }
-
-  .account-overview .account-quick-link-text h3 {
-    font-size: 18px;
-  }
-
-  .account-overview .account-quick-link-text p {
-    font-size: 15px;
-  }
-
-  .account-overview .account-quick-link-chevron {
-    font-size: 24px;
-  }
-
-  .account-overview .account-mobile-order-amount p {
-    font-size: 16px;
-  }
-
-  .account-overview .account-mobile-order-details p:first-child {
-    font-size: 16px;
+  .account-overview .account-summary-stats {
+    grid-template-columns: 1fr;
   }
 }

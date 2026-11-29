@@ -41,9 +41,24 @@
 
 .account-orders .account-orders-controls {
   display: grid;
-  grid-template-columns: 1.1fr 1.6fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'filter sort'
+    'search search';
   gap: 10px;
   margin-bottom: 14px;
+}
+
+.account-orders .account-orders-filter {
+  grid-area: filter;
+}
+
+.account-orders .account-orders-sort {
+  grid-area: sort;
+}
+
+.account-orders .account-orders-search {
+  grid-area: search;
 }
 
 .account-orders .account-orders-search,
@@ -54,6 +69,9 @@
   padding: 10px 12px;
   background: #fff;
   color: var(--booknest-warm-espresso);
+  font-family: var(--body-font-family);
+  font-size: 0.92rem;
+  line-height: 1.25;
 }
 
 .account-orders .account-orders-search:focus-visible,
@@ -61,6 +79,12 @@
 .account-orders .account-orders-sort:focus-visible {
   outline: 2px solid var(--booknest-autumn-rust);
   outline-offset: 1px;
+}
+
+.account-orders .account-orders-filter option,
+.account-orders .account-orders-sort option {
+  font-family: var(--body-font-family);
+  font-size: 0.92rem;
 }
 
 .account-orders .account-card {
@@ -242,10 +266,13 @@
   border-radius: 999px;
   background: #fff;
   color: var(--booknest-olive-leaf);
-  font: inherit;
+  font-family: var(--body-font-family);
+  font-size: 0.9rem;
+  line-height: 1.2;
   font-weight: 700;
   padding: 7px 14px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .account-orders .account-order-view-btn:hover {
@@ -297,15 +324,14 @@
   background: #fff;
 }
 
-@media (width <= 1024px) {
+@media (width >= 768px) {
   .account-orders .account-orders-controls {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-areas: 'filter sort search';
   }
+}
 
-  .account-orders .account-orders-search {
-    grid-column: 1 / -1;
-  }
-
+@media (width <= 1024px) {
   .account-orders .account-order-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
@@ -355,11 +381,20 @@
     font-size: 0.68rem;
   }
 
-  .account-orders .account-orders-controls {
-    grid-template-columns: 1fr;
+  .account-orders .account-orders-filter,
+  .account-orders .account-orders-sort {
+    font-size: 0.86rem;
+    padding: 8px 10px;
   }
 
-  .account-orders .account-orders-search {
-    grid-column: auto;
+  .account-orders .account-orders-filter option,
+  .account-orders .account-orders-sort option {
+    font-size: 0.86rem;
+  }
+
+  .account-orders .account-order-view-btn {
+    font-size: 0.8rem;
+    padding: 5px 10px;
   }
 }
+
