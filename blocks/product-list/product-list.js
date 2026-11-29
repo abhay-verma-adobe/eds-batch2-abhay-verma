@@ -465,12 +465,13 @@ export default async function decorate(block) {
       return categoryLabelByKey.get(normalizedSelected) || selectedCategory;
     };
 
-    const renderPaginationNumbers = (totalPages) => {
+    const renderPaginationNumbers = (totalPages, onPageSelect) => {
       const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
 
       if (currentPage <= 3) [1, 2, 3, 4].forEach((page) => pages.add(page));
       if (currentPage >= totalPages - 2) {
-        [totalPages - 3, totalPages - 2, totalPages - 1, totalPages].forEach((page) => pages.add(page));
+        [totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
+          .forEach((page) => pages.add(page));
       }
 
       const orderedPages = [...pages]
@@ -495,7 +496,7 @@ export default async function decorate(block) {
 
         pageButton.addEventListener('click', () => {
           currentPage = page;
-          renderPage();
+          onPageSelect();
         });
 
         paginationTrack.append(pageButton);
@@ -536,7 +537,7 @@ export default async function decorate(block) {
       pagination.hidden = !showPagination;
       pagination.style.display = showPagination ? 'flex' : 'none';
       if (showPagination) {
-        renderPaginationNumbers(totalPages);
+        renderPaginationNumbers(totalPages, renderPage);
       } else {
         paginationTrack.textContent = '';
       }
@@ -595,14 +596,14 @@ export default async function decorate(block) {
     });
 
     list.addEventListener('click', (event) => {
-      const target = event.target;
+      const { target } = event;
       if (!(target instanceof HTMLElement)) return;
       if (target.closest('button, a, input, label')) return;
 
       const productCard = target.closest('.product-list-item');
       if (!productCard || !list.contains(productCard)) return;
 
-      const productId = productCard.dataset.productId;
+      const { productId } = productCard.dataset;
       if (!productId) return;
 
       sessionStorage.setItem(LAST_LIST_URL_KEY, `${window.location.pathname}${window.location.search}`);

@@ -57,6 +57,7 @@ export default async function decorate(block) {
       allProducts = Array.isArray(json.data?.data) ? json.data.data : [];
     }
   } catch {
+    // Fall back to cart-stored product data when source lookup fails.
   }
 
   const productsById = new Map();

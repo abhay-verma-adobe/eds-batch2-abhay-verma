@@ -85,6 +85,7 @@ function persistCart(items) {
     localStorage.setItem(CART_ITEMS_STORAGE_KEY, JSON.stringify(safeItems));
     localStorage.setItem(CART_COUNT_STORAGE_KEY, String(count));
   } catch {
+    // Keep runtime cart state even when storage is unavailable.
   }
   window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT, {
     detail: { count },
