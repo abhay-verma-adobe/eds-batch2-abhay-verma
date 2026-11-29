@@ -410,13 +410,8 @@ main .section.highlight {
   width: 16px;
   height: 16px;
   margin-right: 8px;
- 
-  background-color: currentColor;
- 
-  -webkit-mask: url('/icons/star.svg') no-repeat center;
+  background-color: currentcolor;
   mask: url('/icons/star.svg') no-repeat center;
- 
-  -webkit-mask-size: contain;
   mask-size: contain;
 }
  
