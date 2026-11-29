@@ -181,7 +181,7 @@
   pointer-events: none;
 }
 
-.carousel .carousel-navigation-buttons button {
+.carousel .carousel-navigation-buttons button:is(:enabled, :disabled) {
   position: relative;
   width: 44px;
   height: 44px;

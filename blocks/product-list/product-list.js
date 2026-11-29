@@ -664,6 +664,7 @@ export default async function decorate(block) {
     if (categoryFromQuery || searchTerm) applyCategoryFilter(categoryFromQuery);
     else renderPage();
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error(error);
 
     status.textContent = 'Unable to load the products. Please try again later.';
