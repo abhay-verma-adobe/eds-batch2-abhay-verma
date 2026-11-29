@@ -6,6 +6,7 @@
   margin: 0 auto;
   padding: 22px 20px 46px;
   color: var(--booknest-warm-espresso);
+  background: #faf4eb;
 }
 
 .account-overview .account-overview-view {
@@ -46,9 +47,9 @@
 .account-overview .account-hero {
   margin-bottom: 14px;
   padding: 14px 18px;
-  border: 1px solid #ebdfd0;
+  border: 1px solid #ddcbb5;
   border-radius: 14px;
-  background: linear-gradient(180deg, #fffdfa 0%, #fff8f0 100%);
+  background: linear-gradient(180deg, #f6eee2 0%, #f1e7da 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
@@ -91,9 +92,9 @@
   height: 78px;
   object-fit: cover;
   border-radius: 8px;
-  border: 1px solid #e7d7c3;
-  background: #fff;
-  box-shadow: 0 4px 10px rgb(62 39 35 / 12%);
+  border: 1px solid #d9c5ad;
+  background: #f8f0e3;
+  box-shadow: 0 4px 10px rgb(62 39 35 / 8%);
 }
 
 .account-overview .account-hero-fallback {
@@ -109,10 +110,10 @@
 
 .account-overview .account-card {
   min-width: 0;
-  border: 1px solid #ebdfd0;
+  border: 1px solid #dbc7af;
   border-radius: 12px;
-  background: #fffdf9;
-  box-shadow: 0 3px 10px rgb(62 39 35 / 8%);
+  background: #f6eee1;
+  box-shadow: 0 3px 10px rgb(62 39 35 / 5%);
 }
 
 .account-overview .account-card-title {
@@ -134,7 +135,7 @@
   align-items: center;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #ebdfd0;
+  border-bottom: 1px solid #dcc8b0;
 }
 
 .account-overview .account-avatar {
@@ -144,7 +145,7 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #ffe1c5;
+  background: #f0d6bd;
   color: var(--booknest-autumn-rust);
   font-size: 1.3rem;
   font-weight: 700;
@@ -174,6 +175,7 @@
   padding: 6px 10px;
   font-size: 0.85rem;
   color: var(--booknest-autumn-rust);
+  background: #f7eee2;
   text-decoration: none;
   font-weight: 700;
 }
@@ -218,9 +220,9 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
-  border: 1px solid #ebdfd0;
+  border: 1px solid #dcc8b0;
   border-radius: 10px;
-  background: #fff;
+  background: #f9f1e5;
   text-decoration: none;
   color: inherit;
   padding: 10px;
@@ -272,9 +274,9 @@
 }
 
 .account-overview .account-summary-stat {
-  border: 1px solid #ebdfd0;
+  border: 1px solid #dcc8b0;
   border-radius: 10px;
-  background: #fff;
+  background: #f8f0e4;
   padding: 8px 10px;
 }
 
@@ -301,8 +303,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  border: 1px solid var(--booknest-warm-espresso);
-  background: var(--booknest-warm-espresso);
+  border: 1px solid #3f3a33;
+  background: #3f3a33;
   color: var(--booknest-warm-ivory);
   text-decoration: none;
   font-weight: 700;

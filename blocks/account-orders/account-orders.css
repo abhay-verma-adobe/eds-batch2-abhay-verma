@@ -6,6 +6,7 @@
   margin: 0 auto;
   padding: 26px 20px 56px;
   color: var(--booknest-warm-espresso);
+  background: #faf4eb;
 }
 
 .account-orders .account-orders-view {
@@ -36,7 +37,8 @@
   margin: 6px 0 18px;
   max-width: 72ch;
   font-size: 1rem;
-  opacity: 0.84;
+  color: var(--booknest-autumn-rust);
+  opacity: 1;
 }
 
 .account-orders .account-orders-controls {
@@ -64,10 +66,10 @@
 .account-orders .account-orders-search,
 .account-orders .account-orders-filter,
 .account-orders .account-orders-sort {
-  border: 1px solid var(--booknest-stone);
+  border: 1px solid #dcc8b0;
   border-radius: 10px;
   padding: 10px 12px;
-  background: #fff;
+  background: #f8f0e4;
   color: var(--booknest-warm-espresso);
   font-family: var(--body-font-family);
   font-size: 0.92rem;
@@ -88,10 +90,10 @@
 }
 
 .account-orders .account-card {
-  background: var(--booknest-warm-ivory);
-  border: 1px solid var(--booknest-stone);
+  background: #f4ebde;
+  border: 1px solid #d8c2a8;
   border-radius: 14px;
-  box-shadow: 0 6px 18px rgb(62 39 35 / 8%);
+  box-shadow: 0 3px 10px rgb(62 39 35 / 5%);
   padding: 12px;
 }
 
@@ -105,8 +107,8 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.3fr) auto;
   gap: 12px;
   align-items: center;
-  background: #fff;
-  border: 1px solid #efe2d3;
+  background: #f8f1e6;
+  border: 1px solid #deccb3;
   border-radius: 12px;
   padding: 12px;
 }
@@ -120,7 +122,7 @@
 .account-orders .account-order-meta {
   margin: 0;
   font-size: 0.92rem;
-  color: rgb(62 39 35 / 75%);
+  color: #7a5f52;
 }
 
 .account-orders .account-order-item-previews {
@@ -134,7 +136,7 @@
   height: 64px;
   border-radius: 8px;
   border: 1px solid #e9d7c4;
-  background: linear-gradient(180deg, #fff 0%, #f8eee2 100%);
+  background: linear-gradient(180deg, #fffdf8 0%, #fdf3e7 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -178,35 +180,35 @@
 }
 
 .account-orders .account-status-processing {
-  color: #8e5a00;
-  background: #ffefc8;
-  border-color: #f4d78d;
+  color: #7d5513;
+  background: #f3e2b8;
+  border-color: #d8bf85;
 }
 
 .account-orders .account-status-shipped {
-  color: #5f3b20;
-  background: #ffe3cc;
-  border-color: #e5b488;
+  color: #61462f;
+  background: #f0dbc7;
+  border-color: #cfab87;
 }
 
 .account-orders .account-status-out-for-delivery {
-  color: #1f4f8f;
-  background: #deedff;
-  border-color: #9ec6f7;
+  color: #2d517d;
+  background: #dbe6f3;
+  border-color: #a8bfd9;
 }
 
 .account-orders .account-status-delivered {
-  color: #1f6b2c;
-  background: #dcf3df;
-  border-color: #9fd2a8;
+  color: #2f6142;
+  background: #d9e9d6;
+  border-color: #a7c2a5;
 }
 
 .account-orders .account-status-cancelled,
 .account-orders .account-status-canceled,
 .account-orders .account-status-canclled {
-  color: #8b2b2b;
-  background: #ffe1e1;
-  border-color: #f0aaaa;
+  color: #7a3f3f;
+  background: #edd9d8;
+  border-color: #c9a6a4;
 }
 
 .account-orders .account-order-progress {
@@ -264,7 +266,7 @@
 .account-orders .account-order-view-btn {
   border: 1px solid var(--booknest-olive-leaf);
   border-radius: 999px;
-  background: #fff;
+  background: #f3eadf;
   color: var(--booknest-olive-leaf);
   font-family: var(--body-font-family);
   font-size: 0.9rem;
@@ -290,8 +292,8 @@
   margin-top: 2px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #efe2d3;
-  background: #fffbf5;
+  border: 1px solid #deccb3;
+  background: #f2e9dc;
 }
 
 .account-orders .account-order-items {
@@ -319,9 +321,9 @@
 .account-orders .account-empty {
   margin: 0;
   padding: 20px;
-  border: 1px solid var(--booknest-stone);
+  border: 1px solid #dcc8b0;
   border-radius: 12px;
-  background: #fff;
+  background: #f4ebde;
 }
 
 @media (width >= 768px) {

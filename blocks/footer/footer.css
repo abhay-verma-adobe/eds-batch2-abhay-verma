@@ -66,18 +66,6 @@ footer .footer-heading {
   margin: 0 0 12px;
 }
 
-footer .footer-section-toggle::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border: 2px solid currentcolor;
-  border-left: 0;
-  border-top: 0;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s ease;
-  display: none;
-}
-
 footer .footer-list {
   list-style: none;
   margin: 0;
@@ -176,7 +164,8 @@ footer .footer-copyright {
 
 @media (width <= 767px) {
   footer .footer-columns {
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
   }
 
   footer .footer-column {
@@ -187,15 +176,6 @@ footer .footer-copyright {
   footer .footer-heading {
     margin: 0;
     font-size: 1.35rem;
-    cursor: pointer;
-  }
-
-  footer .footer-section-toggle::after {
-    display: inline-block;
-  }
-
-  footer .footer-section-toggle[aria-expanded='true']::after {
-    transform: translateY(1px) rotate(-135deg);
   }
 
   footer .footer-list {

@@ -261,7 +261,7 @@ export default function decorate(block) {
   statusFilter.className = 'account-orders-filter';
   statusFilter.setAttribute('aria-label', 'Filter by order status');
   [
-    ['all', 'All statuses'],
+    ['all', 'All'],
     ['processing', 'Processing'],
     ['shipped', 'Shipped'],
     ['out-for-delivery', 'Out for delivery'],

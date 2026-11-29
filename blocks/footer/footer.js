@@ -21,10 +21,6 @@ function getRows(source) {
     .filter((row) => row.text);
 }
 
-/**
- * Groups authored rows into columns. A plain-text row (no link, no leading slash)
- * starts a new column; following link rows belong to it. Copyright is handled separately.
- */
 function groupRows(rows) {
   const groups = [];
   let group = null;
@@ -53,10 +49,8 @@ function buildColumn({ heading, links }) {
   const column = document.createElement('section');
   column.className = 'footer-column';
   if (heading) {
-    const title = document.createElement('button');
-    title.type = 'button';
-    title.className = 'footer-heading footer-section-toggle';
-    title.setAttribute('aria-expanded', 'true');
+    const title = document.createElement('h3');
+    title.className = 'footer-heading';
     title.textContent = heading;
     column.append(title);
   }
@@ -76,54 +70,6 @@ function buildColumn({ heading, links }) {
   });
   column.append(list);
   return column;
-}
-
-function setupResponsiveAccordion(block) {
-  const toggles = [...block.querySelectorAll('.footer-section-toggle')];
-  if (!toggles.length) return;
-
-  const mediaQuery = window.matchMedia('(width <= 767px)');
-
-  toggles.forEach((toggle, index) => {
-    const list = toggle.nextElementSibling;
-    if (!list) return;
-
-    toggle.addEventListener('click', () => {
-      if (!mediaQuery.matches) return;
-      const expanded = toggle.getAttribute('aria-expanded') === 'true';
-      const nextExpanded = String(!expanded);
-      toggle.setAttribute('aria-expanded', nextExpanded);
-      toggle.dataset.mobileExpanded = nextExpanded;
-      list.hidden = expanded;
-    });
-
-    if (index > 0) toggle.dataset.mobileExpanded = 'false';
-  });
-
-  const applyAccordionState = () => {
-    const isMobile = mediaQuery.matches;
-    toggles.forEach((toggle) => {
-      const list = toggle.nextElementSibling;
-      if (!list) return;
-
-      if (isMobile) {
-        const expanded = toggle.dataset.mobileExpanded || 'true';
-        toggle.setAttribute('aria-expanded', expanded);
-        list.hidden = expanded !== 'true';
-      } else {
-        toggle.setAttribute('aria-expanded', 'true');
-        list.hidden = false;
-      }
-    });
-  };
-
-  if (typeof mediaQuery.addEventListener === 'function') {
-    mediaQuery.addEventListener('change', applyAccordionState);
-  } else {
-    mediaQuery.addListener(applyAccordionState);
-  }
-
-  applyAccordionState();
 }
 
 function buildBranding() {
@@ -152,8 +98,7 @@ function buildBranding() {
 export default async function decorate(block) {
   const footerMeta = getMetadata('footer');
   const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : `${getBasePrefix()}/footer`;
-  // Parse the raw fragment instead of loadFragment: the fragment's own footer table
-  // is a footer block, so decorating it would recurse back into this function.
+
   const resp = await fetch(`${footerPath}.plain.html`);
   if (!resp.ok) return;
   const source = document.createElement('div');
@@ -180,5 +125,4 @@ export default async function decorate(block) {
   }
 
   block.append(inner);
-  setupResponsiveAccordion(block);
 }

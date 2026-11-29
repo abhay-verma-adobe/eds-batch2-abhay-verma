@@ -53,7 +53,6 @@
   align-items: flex-end;
 }
 
-/* Image */
 
 .carousel .carousel-slide-image {
   width: 100%;
@@ -74,8 +73,6 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* Content */
 
 .carousel .carousel-slide .carousel-slide-content {
   position: absolute;
@@ -104,8 +101,6 @@
 .carousel .carousel-slide .carousel-slide-content p {
   margin: 0;
 }
-
-/* Indicators */
 
 .carousel .carousel-slide-indicators {
   position: absolute;

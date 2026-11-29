@@ -25,6 +25,6 @@
   --booknest-amber-400: #e5a358;
   --booknest-cream-300: #fad7b0;
 
-  /* Optional Gradient */
+  /* Gradient */
   --booknest-gradient-primary: linear-gradient(90deg, #8b3a2b 0%, #f4b942 100%);
 }

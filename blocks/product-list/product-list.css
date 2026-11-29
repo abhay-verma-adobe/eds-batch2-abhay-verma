@@ -196,17 +196,14 @@
 
   overflow: hidden;
 
-  border: 1px solid rgb(255 255 255 / 45%);
+  border: 1px solid rgb(231 214 196 / 88%);
   border-radius: 12px;
 
-  background:
-    linear-gradient(145deg, rgb(255 248 240 / 72%), rgb(243 231 217 / 42%));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(145deg, rgb(255 248 240 / 96%), rgb(243 231 217 / 90%));
 
   box-shadow:
-    0 14px 26px rgb(62 39 35 / 15%),
-    inset 0 1px 0 rgb(255 255 255 / 38%);
+    0 8px 16px rgb(62 39 35 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 26%);
 
   transition: transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -215,8 +212,8 @@
 .product-list-item:hover {
   transform: translateY(-4px);
   box-shadow:
-    0 18px 32px rgb(62 39 35 / 20%),
-    inset 0 1px 0 rgb(255 255 255 / 52%);
+    0 12px 22px rgb(62 39 35 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 36%);
 }
 
 .product-list-item::before {
@@ -225,8 +222,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 10% 6%, rgb(244 185 66 / 12%), transparent 44%),
-    radial-gradient(circle at 88% 95%, rgb(210 105 30 / 9%), transparent 42%);
+    radial-gradient(circle at 12% 8%, rgb(244 185 66 / 8%), transparent 40%),
+    radial-gradient(circle at 86% 94%, rgb(210 105 30 / 6%), transparent 38%);
   z-index: 0;
 }
 
@@ -235,7 +232,6 @@
   z-index: 1;
 }
 
-/* Image */
 
 .product-list-image {
   display: block;
@@ -252,7 +248,6 @@
   background: rgb(255 248 240 / 65%);
 }
 
-/* Content */
 
 .product-list-content {
   flex: 1;
@@ -288,7 +283,6 @@
   line-height: 1.2;
 }
 
-/* Rating */
 
 .product-list-rating {
   margin-bottom: 8px;
@@ -301,7 +295,6 @@
   color: var(--booknest-brown-700);
 }
 
-/* Price */
 
 .product-list-price {
   margin: 0;
@@ -312,7 +305,6 @@
   color: var(--booknest-olive-leaf);
 }
 
-/* Add To Cart */
 
 .product-list-checkout {
   margin: 0 16px 12px;
@@ -336,8 +328,6 @@
   background-color: var(--booknest-autumn-rust);
   transform: translateY(-1px);
 }
-
-/* Pagination */
 
 .product-list-pagination {
   display: flex;
@@ -608,7 +598,6 @@
   color: var(--booknest-autumn-rust);
 }
 
-/* Tablet */
 
 @media (max-width: 900px) {
   .product-list::before {
@@ -649,7 +638,6 @@
   }
 }
 
-/* Mobile */
 
 @media (max-width: 600px) {
   .all-books {
@@ -679,6 +667,14 @@
 
   .product-list-items {
     grid-template-columns: 1fr;
+  }
+
+  .product-list-item {
+    box-shadow: 0 4px 10px rgb(62 39 35 / 10%);
+  }
+
+  .product-list-item::before {
+    background: none;
   }
 
   .product-list-pagination {

@@ -168,11 +168,6 @@ export default function decorate(block) {
   block.append(container);
  
   if (!isSingleSlide) {
-    /*
-     * INDICATORS
-     * Key change:
-     * indicatorsNav is appended inside container.
-     */
  
     const indicatorsNav = document.createElement('nav');
  
@@ -204,15 +199,8 @@ export default function decorate(block) {
  
     indicatorsNav.append(indicators);
  
-    /*
-     * IMPORTANT:
-     * Keep indicators inside carousel image container.
-     */
     container.append(indicatorsNav);
  
-    /*
-     * PREVIOUS / NEXT
-     */
     const navigation = document.createElement('div');
  
     navigation.className = 'carousel-navigation-buttons';
@@ -260,8 +248,7 @@ export default function decorate(block) {
     image.decoding = 'async';
   });
 
-  /* Auto Play (enabled by default, opt-out via data-autoplay="false") */
-  const shouldAutoPlay = block.dataset.autoplay !== 'false'
+   const shouldAutoPlay = block.dataset.autoplay !== 'false'
     && slides.length > 1
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!shouldAutoPlay) return;
