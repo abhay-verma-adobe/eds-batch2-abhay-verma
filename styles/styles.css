@@ -1,3 +1,5 @@
+@import url('/styles/colors.css');
+
 /*
  * Copyright 2020 Adobe. All rights reserved.
  * This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -12,16 +14,16 @@
 
 :root {
   /* colors */
-  --background-color: white;
-  --light-color: #f8f8f8;
-  --dark-color: #505050;
-  --text-color: #131313;
-  --link-color: #3b63fb;
-  --link-hover-color: #1d3ecf;
+  --background-color: var(--booknest-warm-ivory);
+  --light-color: var(--booknest-soft-beige);
+  --dark-color: var(--booknest-warm-espresso);
+  --text-color: var(--booknest-charcoal);
+  --link-color: var(--booknest-pumpkin-orange);
+  --link-hover-color: var(--booknest-autumn-rust);
 
   /* fonts */
   --body-font-family: roboto, roboto-fallback, sans-serif;
-  --heading-font-family: roboto-condensed, roboto-condensed-fallback, sans-serif;
+  --heading-font-family: 'Dancing Script', roboto-condensed, roboto-condensed-fallback, serif;
 
   /* body sizes */
   --body-font-size-m: 22px;
@@ -74,10 +76,82 @@ body {
   display: none;
   margin: 0;
   background-color: var(--background-color);
+  background-image:
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-rust.svg');
+  background-repeat: no-repeat;
+  background-size:
+    56px 56px,
+    30px 30px,
+    36px 36px,
+    44px 44px,
+    28px 28px,
+    48px 48px,
+    34px 34px,
+    40px 40px,
+    26px 26px,
+    46px 46px;
+  background-position:
+    12% 92vh,
+    88% 112vh,
+    4% 42vh,
+    94% 66vh,
+    80% 150vh,
+    16% 190vh,
+    92% 230vh,
+    6% 270vh,
+    50% 310vh,
+    84% 340vh;
   color: var(--text-color);
   font-family: var(--body-font-family);
   font-size: var(--body-font-size-m);
   line-height: 1.6;
+}
+
+header .nav-wrapper {
+  background-image:
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-rust.svg');
+  background-repeat: no-repeat;
+  background-size:
+    158px 158px,
+    126px 126px;
+  background-position:
+    -34px -76px,
+    calc(100% - 44px) -58px;
+}
+
+@media (width <= 600px) {
+  body {
+    background-size:
+      40px 40px,
+      22px 22px,
+      26px 26px,
+      32px 32px,
+      20px 20px,
+      34px 34px,
+      24px 24px,
+      28px 28px,
+      18px 18px,
+      32px 32px;
+  }
+
+  header .nav-wrapper {
+    background-size:
+      122px 122px,
+      96px 96px;
+    background-position:
+      -32px -56px,
+      calc(100% - 32px) -48px;
+  }
 }
 
 body.appear {
@@ -328,3 +402,22 @@ main .section.highlight {
 .columns.banner.block.columns-2-cols {
     background: blue;
 }
+
+
+.button.primary::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+ 
+  background-color: currentColor;
+ 
+  -webkit-mask: url('/icons/star.svg') no-repeat center;
+  mask: url('/icons/star.svg') no-repeat center;
+ 
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+ 
+ 

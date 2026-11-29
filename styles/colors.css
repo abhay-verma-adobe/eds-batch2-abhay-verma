@@ -1,0 +1,30 @@
+:root {
+  /* Primary Colors */
+  --booknest-autumn-rust: #8b3a2b;
+  --booknest-pumpkin-orange: #d2691e;
+  --booknest-golden-amber: #f4b942;
+  --booknest-warm-espresso: #3e2723;
+  --booknest-olive-leaf: #556b2f;
+
+  /* Neutrals */
+  --booknest-warm-ivory: #fff8f0;
+  --booknest-soft-beige: #f3e7d9;
+  --booknest-stone: #e0d5c6;
+  --booknest-charcoal: #2f2f2f;
+
+  /* Semantic Colors */
+  --booknest-success: #2f6b3f;
+  --booknest-error: #c62828;
+  --booknest-warning: #f5a623;
+  --booknest-info: #0057c2;
+
+  /* Additional Shades */
+  --booknest-brown-900: #5d2e1f;
+  --booknest-brown-700: #a0522d;
+  --booknest-brown-500: #cd7f32;
+  --booknest-amber-400: #e5a358;
+  --booknest-cream-300: #fad7b0;
+
+  /* Optional Gradient */
+  --booknest-gradient-primary: linear-gradient(90deg, #8b3a2b 0%, #f4b942 100%);
+}

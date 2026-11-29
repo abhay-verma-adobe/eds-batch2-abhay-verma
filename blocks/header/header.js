@@ -1,8 +1,10 @@
-import { getMetadata } from '../../scripts/aem.js';
+import { decorateIcons, getMetadata } from '../../scripts/aem.js';
+import { CART_COUNT_STORAGE_KEY, CART_ITEMS_STORAGE_KEY, getCartCount } from '../../scripts/cart.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
+const isSmallScreen = window.matchMedia('(max-width: 599px)');
 
 /**
  * Closes the open nav dropdown (desktop) or the nav menu (mobile) on Escape
@@ -58,6 +60,48 @@ function toggleAllNavSections(sections, expanded = false) {
   });
 }
 
+function promoteStandaloneCategoryDropdown(navSections) {
+  if (!navSections) return;
+  const wrapper = navSections.querySelector(':scope .default-content-wrapper');
+  if (!wrapper) return;
+
+  const categoryTrigger = [...wrapper.children].find((node) => {
+    if (node.tagName !== 'P') return false;
+    return node.textContent.trim().toLowerCase() === 'categories';
+  });
+
+  if (!categoryTrigger) return;
+  const categoryList = categoryTrigger.nextElementSibling;
+  if (!categoryList || categoryList.tagName !== 'UL') return;
+
+  const dropdown = document.createElement('div');
+  dropdown.className = 'nav-drop nav-drop-standalone';
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-expanded', 'false');
+  button.textContent = categoryTrigger.textContent.trim();
+
+  dropdown.append(button, categoryList);
+  categoryTrigger.replaceWith(dropdown);
+}
+
+function bindNavDropdowns(navSections) {
+  if (!navSections) return;
+  navSections.querySelectorAll('.nav-drop > button').forEach((button) => {
+    if (button.dataset.dropdownBound === 'true') return;
+    button.dataset.dropdownBound = 'true';
+    button.addEventListener('click', () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      if (isDesktop.matches) {
+        button.focus();
+        toggleAllNavSections(navSections);
+      }
+      button.setAttribute('aria-expanded', !expanded);
+    });
+  });
+}
+
 /**
  * Toggles the entire nav
  * @param {Element} nav The container element
@@ -86,6 +130,155 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
   }
 }
 
+function markActiveNavItem(navSections) {
+  if (!navSections) return;
+  const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
+  navSections.querySelectorAll(':scope a[href]').forEach((link) => {
+    const linkPath = new URL(link.href).pathname.replace(/\/$/, '') || '/';
+    if (linkPath === currentPath) link.classList.add('active');
+  });
+}
+
+function getToolType(text) {
+  const normalized = text.toLowerCase();
+  if (normalized.includes('search')) return 'search';
+  if (normalized.includes('account')) return 'account';
+  if (normalized.includes('cart')) return 'cart';
+  return null;
+}
+
+function createNavSearchForm(actionPath) {
+  const form = document.createElement('form');
+  form.className = 'nav-search';
+  form.setAttribute('role', 'search');
+  form.action = actionPath;
+  form.innerHTML = `<input type="search" name="q" placeholder="Search for books..." aria-label="Search for books">
+    <button class="nav-search-button" type="submit" aria-label="Search"><span class="icon icon-search"></span></button>`;
+  return form;
+}
+
+function setupMobileSearchOverlay(form, actionPath) {
+  const overlay = document.createElement('div');
+  overlay.className = 'nav-search-overlay';
+  overlay.hidden = true;
+  overlay.innerHTML = `<div class="nav-search-overlay-panel">
+      <div class="nav-search-overlay-topbar">
+        <button class="nav-search-overlay-close" type="button" aria-label="Close search">←</button>
+        <p class="nav-search-overlay-title">Search</p>
+      </div>
+      <form class="nav-search-overlay-form" role="search" action="${actionPath}">
+        <span class="nav-search-overlay-icon icon icon-search"></span>
+        <input type="search" name="q" placeholder="Search for products, books, authors..." aria-label="Search">
+      </form>
+    </div>`;
+  document.body.append(overlay);
+  decorateIcons(overlay);
+
+  const overlayInput = overlay.querySelector('.nav-search-overlay-form input[type="search"]');
+  const openOverlay = () => {
+    overlay.hidden = false;
+    document.body.classList.add('search-overlay-open');
+    window.requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+      overlayInput.focus();
+    });
+  };
+  const closeOverlay = () => {
+    overlay.classList.remove('is-open');
+    overlay.hidden = true;
+    document.body.classList.remove('search-overlay-open');
+  };
+
+  form.addEventListener('submit', (e) => {
+    if (!isSmallScreen.matches) return;
+    e.preventDefault();
+    openOverlay();
+  });
+  form.querySelector('.nav-search-button').addEventListener('click', (e) => {
+    if (!isSmallScreen.matches) return;
+    e.preventDefault();
+    openOverlay();
+  });
+  overlay.querySelector('.nav-search-overlay-close').addEventListener('click', closeOverlay);
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape' || overlay.hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeOverlay();
+  }, true);
+  isSmallScreen.addEventListener('change', (e) => {
+    if (e.matches) return;
+    closeOverlay();
+  });
+}
+
+function renderCartBadge(cartLink, count) {
+  if (!cartLink) return;
+  let badge = cartLink.querySelector(':scope > .nav-cart-badge');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'nav-cart-badge';
+    badge.hidden = true;
+    cartLink.append(badge);
+  }
+
+  if (count <= 0) {
+    badge.hidden = true;
+    cartLink.setAttribute('aria-label', 'Cart');
+    return;
+  }
+
+  badge.hidden = false;
+  badge.textContent = count > 99 ? '99+' : String(count);
+  const itemLabel = count === 1 ? 'item' : 'items';
+  cartLink.setAttribute('aria-label', `Cart (${count} ${itemLabel})`);
+}
+
+function decorateNavTools(navTools) {
+  if (!navTools) return;
+  const toolLabels = {
+    search: 'Search',
+    account: 'Account',
+    cart: 'Cart',
+  };
+  navTools.querySelectorAll(':scope a[href]').forEach((link) => {
+    const toolType = getToolType(link.textContent.trim());
+    if (!toolType) return;
+    if (toolType === 'search') {
+      const actionPath = `${window.location.pathname.startsWith('/capstone') ? '/capstone' : ''}/product-list`;
+      const form = createNavSearchForm(actionPath);
+      setupMobileSearchOverlay(form, actionPath);
+      const container = link.closest('p');
+      if (container) container.replaceWith(form);
+      else link.replaceWith(form);
+      return;
+    }
+    link.classList.add(`nav-tool-${toolType}`);
+    link.classList.add('nav-tool-icon-only');
+    link.setAttribute('aria-label', toolLabels[toolType]);
+    link.textContent = '';
+    if (!link.querySelector(':scope > span.icon')) {
+      const icon = document.createElement('span');
+      icon.className = `icon icon-${toolType}`;
+      link.prepend(icon);
+    }
+  });
+  decorateIcons(navTools);
+
+  const cartLink = navTools.querySelector('.nav-tool-cart');
+  if (!cartLink) return;
+
+  renderCartBadge(cartLink, getCartCount());
+  window.addEventListener('cart-count-updated', (event) => {
+    const updatedCount = Number.parseInt(event.detail?.count, 10);
+    renderCartBadge(cartLink, Number.isNaN(updatedCount) ? getCartCount() : updatedCount);
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== CART_COUNT_STORAGE_KEY && event.key !== CART_ITEMS_STORAGE_KEY) return;
+    renderCartBadge(cartLink, getCartCount());
+  });
+}
+
 /**
  * loads and decorates the header, mainly the nav
  * @param {Element} block The header block element
@@ -109,14 +302,24 @@ export default async function decorate(block) {
   });
 
   const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
+  const brandLink = navBrand.querySelector('a[href]');
   if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
+    if (brandLink.classList.contains('button')) {
+      brandLink.className = '';
+      const buttonContainer = brandLink.closest('.button-container');
+      if (buttonContainer) buttonContainer.className = '';
+    }
+    brandLink.setAttribute('aria-label', 'BookNest');
+    brandLink.innerHTML = '<img src="/icons/booknest-logo.svg" alt="BookNest" width="320" height="100">';
   }
 
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) {
+    promoteStandaloneCategoryDropdown(navSections);
+
+    navSections.querySelectorAll(':scope .default-content-wrapper > p > a').forEach((link) => {
+      link.classList.add('nav-section-link');
+    });
     navSections.querySelectorAll(':scope .default-content-wrapper > ul > li').forEach((navSection) => {
       const subList = navSection.querySelector(':scope > ul');
       if (!subList) return;
@@ -129,16 +332,11 @@ export default async function decorate(block) {
         if (node !== subList) button.append(node);
       });
       navSection.prepend(button);
-      button.addEventListener('click', () => {
-        const expanded = button.getAttribute('aria-expanded') === 'true';
-        if (isDesktop.matches) {
-          button.focus();
-          toggleAllNavSections(navSections);
-        }
-        button.setAttribute('aria-expanded', !expanded);
-      });
     });
+    bindNavDropdowns(navSections);
   }
+  markActiveNavItem(navSections);
+  decorateNavTools(nav.querySelector('.nav-tools'));
 
   // hamburger for mobile
   const hamburger = document.createElement('div');
