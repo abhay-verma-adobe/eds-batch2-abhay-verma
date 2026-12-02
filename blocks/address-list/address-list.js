@@ -73,4 +73,3 @@ export default function decorate(block) {
 
   block.append(list);
 }
-
