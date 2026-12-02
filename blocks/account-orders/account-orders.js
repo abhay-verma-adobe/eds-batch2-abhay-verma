@@ -1,6 +1,7 @@
 import {
   formatCurrency,
   formatOrderDate,
+  getAccountBasePrefix,
   getAccountOrders,
 } from '../../scripts/account.js';
 
@@ -219,6 +220,7 @@ export default function decorate(block) {
   }
   block.dataset.ordersRendered = 'true';
 
+  const prefix = getAccountBasePrefix();
   const orders = getAccountOrders().map((order) => {
     const dateSortValue = Date.parse(`${order.date}T00:00:00`);
     return {
@@ -236,6 +238,11 @@ export default function decorate(block) {
   const wrapper = document.createElement('div');
   wrapper.className = 'account-orders-view';
 
+  const back = document.createElement('a');
+  back.className = 'account-back-link';
+  back.href = `${prefix}/account`;
+  back.textContent = '← Back to account';
+
   const heading = document.createElement('h1');
   heading.className = 'account-title';
   heading.textContent = 'My Orders';
@@ -244,7 +251,7 @@ export default function decorate(block) {
   subtitle.className = 'account-subtitle';
   subtitle.textContent = 'Select an order to see the books in it.';
 
-  wrapper.append(heading, subtitle);
+  wrapper.append(back, heading, subtitle);
 
   if (!orders.length) {
     const empty = document.createElement('p');

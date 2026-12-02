@@ -12,7 +12,6 @@ const PAGE_SIZE = 8;
 const CATEGORY_PREVIEW_SIZE = 4;
 const DEFAULT_RATING = 4.7;
 const RATING_FILTER_OPTIONS = [4, 3, 2, 1];
-const DEFAULT_LISTING_PATH = '/category/all';
 const routeAvailabilityCache = new Map();
 
 function normalizeCategory(value = '') {
@@ -28,10 +27,9 @@ function normalizePath(path = '') {
 function getCategoryFromPath(pathname = window.location.pathname) {
   const match = normalizePath(pathname).match(/^\/category\/([^/]+)$/);
   if (!match) return '';
-  const value = decodeURIComponent(match[1] || '')
+  return decodeURIComponent(match[1] || '')
     .replace(/[-_]+/g, ' ')
     .trim();
-  return normalizeCategory(value) === 'all' ? '' : value;
 }
 
 function normalizeLink(value = '') {
@@ -434,7 +432,7 @@ export default async function decorate(block) {
     const catalogProducts = isWishlistPage ? wishlistedProducts : allProducts;
     const { recordsByCategory, allRecord } = buildCategoryRecordsFromProducts(catalogProducts);
     const isProductDetailsPage = normalizedPath.endsWith('/product-details');
-    const backToListPath = sessionStorage.getItem(LAST_LIST_URL_KEY) || DEFAULT_LISTING_PATH;
+    const backToListPath = sessionStorage.getItem(LAST_LIST_URL_KEY) || '/product-list';
     const searchQuery = (new URLSearchParams(window.location.search).get('q') || '').trim();
     const searchTerm = searchQuery.toLowerCase();
     const matchedProductByPath = allProducts.find((product) => (
@@ -516,7 +514,7 @@ export default async function decorate(block) {
     pagination.className = 'product-list-pagination';
     const detailsPath = '/product-details';
     const hasProductListPagination = !isWishlistPage
-      && normalizedPath.startsWith('/category/');
+      && (normalizedPath.endsWith('/product-list') || normalizedPath.startsWith('/category/'));
     const viewAllLink = document.createElement('a');
     viewAllLink.className = 'product-list-view-all';
     viewAllLink.textContent = 'View all >';
@@ -771,8 +769,7 @@ export default async function decorate(block) {
     };
 
     const applyCategoryFilter = (category) => {
-      const normalizedSelection = normalizeCategory(category || '');
-      selectedCategory = normalizedSelection === 'all' ? null : category || null;
+      selectedCategory = category || null;
       if (isWishlistPage) {
         categoryProducts = [...catalogProducts];
       } else if (!selectedCategory) {

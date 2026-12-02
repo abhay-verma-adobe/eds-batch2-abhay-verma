@@ -352,7 +352,7 @@ function decorateNavTools(navTools) {
     const toolType = getToolType(link.textContent.trim());
     if (!toolType) return;
     if (toolType === 'search') {
-      const actionPath = '/category/all';
+      const actionPath = '/product-list';
       const form = createNavSearchForm(actionPath);
       setupMobileSearchOverlay(form, actionPath);
       const container = link.closest('p');

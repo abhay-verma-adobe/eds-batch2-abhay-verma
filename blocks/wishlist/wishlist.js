@@ -109,6 +109,11 @@ export default async function decorate(block) {
 
   block.textContent = '';
 
+  const backLink = document.createElement('a');
+  backLink.className = 'wishlist-back';
+  backLink.href = '/account';
+  backLink.textContent = '← Back to Account';
+
   const heading = document.createElement('h2');
   heading.className = 'wishlist-heading';
   heading.textContent = 'My Wishlist';
@@ -121,7 +126,7 @@ export default async function decorate(block) {
   emptyState.textContent = 'Your wishlist is empty.';
   emptyState.hidden = true;
 
-  block.append(heading, list, emptyState);
+  block.append(backLink, heading, list, emptyState);
 
   try {
     const response = await fetch(jsonPath);

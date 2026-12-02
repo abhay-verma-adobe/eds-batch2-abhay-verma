@@ -102,7 +102,7 @@ function renderConfirmation(block, productListPath) {
 }
 
 export default async function decorate(block) {
-  const productListPath = '/category/all';
+  const productListPath = '/product-list';
   const products = getProductEntries(await loadProductRows(getSourcePath(block)));
   const productsById = new Map();
   products.forEach((product) => {
