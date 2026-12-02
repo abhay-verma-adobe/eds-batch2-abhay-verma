@@ -292,4 +292,3 @@ async function loadPage() {
 }
 
 loadPage();
-// sync

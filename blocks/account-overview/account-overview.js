@@ -61,4 +61,3 @@ export default function decorate(block) {
   wrapper.append(createBreadcrumb(prefix), hero);
   block.append(wrapper);
 }
-// sync

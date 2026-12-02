@@ -217,4 +217,3 @@ export function getAccountAddresses() {
 export function getAccountBasePrefix() {
   return '';
 }
-// sync

@@ -19,4 +19,3 @@ export default async function fetchPlaceholders(prefix = '') {
   }
   return placeholdersPromise;
 }
-// sync
