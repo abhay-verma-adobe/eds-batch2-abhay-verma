@@ -1,3 +1,5 @@
+// force EDS refresh
+
 import { resolveProductId } from './cart.js';
 
 export const WISHLIST_STORAGE_KEY = 'booknest-wishlist-items';
