@@ -1,3 +1,5 @@
+// force EDS refresh
+
 export const DEFAULT_PRODUCTS_SOURCE = '/query-index.json';
 
 export function extractProductRows(payload) {
