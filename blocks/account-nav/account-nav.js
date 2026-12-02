@@ -106,3 +106,4 @@ export default function decorate(block) {
   block.append(card);
   decorateIcons(block);
 }
+

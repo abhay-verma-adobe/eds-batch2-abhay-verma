@@ -41,3 +41,4 @@ export default function decorate(block) {
   card.append(title, list);
   block.append(card);
 }
+
