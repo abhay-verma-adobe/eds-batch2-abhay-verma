@@ -289,6 +289,9 @@ function setupPaymentMethodBehavior(form) {
       const input = wrapper.querySelector('input, textarea, select');
       if (!input) return;
       wrapper.hidden = !showCardFields;
+      wrapper.classList.toggle('is-hidden', !showCardFields);
+      wrapper.style.display = showCardFields ? '' : 'none';
+      wrapper.setAttribute('aria-hidden', String(!showCardFields));
       input.required = showCardFields;
       if (!showCardFields) input.value = '';
     });

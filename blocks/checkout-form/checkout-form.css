@@ -66,6 +66,10 @@
   gap: 6px;
 }
 
+.checkout-form .checkout-form-field.is-hidden {
+  display: none;
+}
+
 .checkout-form .checkout-form-field[data-field-name="address-line-1"],
 .checkout-form .checkout-form-field[data-field-name="address-line-2"],
 .checkout-form .checkout-form-field[data-field-name="order-notes"],
