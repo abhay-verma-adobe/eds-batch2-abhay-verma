@@ -1,3 +1,5 @@
+// force deploy
+
 import { getMetadata } from '../../scripts/aem.js';
 
 const FALLBACK_PRODUCTS_SOURCE = '/query-index.json';
