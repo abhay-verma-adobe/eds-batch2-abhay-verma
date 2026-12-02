@@ -28,6 +28,53 @@ function updateActiveSlide(slide) {
     });
 }
 
+function isInvalidImageSource(source = '') {
+  const value = `${source}`.trim();
+  return !value || value.startsWith('about:');
+}
+
+const FALLBACK_SLIDE_IMAGES = [
+  '/images/carousel-1.svg',
+  '/images/carousel-2.svg',
+  '/images/carousel-3.svg',
+  '/images/carousel-4.svg',
+];
+
+function applyFallbackVisual(slide, index) {
+  const imageColumn = slide.querySelector('.carousel-slide-image');
+  if (!imageColumn) return;
+
+  imageColumn.textContent = '';
+  imageColumn.classList.add('carousel-slide-image-fallback');
+
+  const fallback = document.createElement('div');
+  fallback.className = 'carousel-slide-fallback-visual';
+  fallback.style.setProperty('--carousel-fallback-index', `${index}`);
+
+  const headingText = slide.querySelector('.carousel-slide-content h1, .carousel-slide-content h2, .carousel-slide-content h3')?.textContent?.trim() || 'Featured books';
+  fallback.setAttribute('role', 'img');
+  fallback.setAttribute('aria-label', headingText);
+
+  imageColumn.append(fallback);
+}
+
+function addFallbackImage(slide) {
+  const imageColumn = slide.querySelector('.carousel-slide-image');
+  if (!imageColumn) return false;
+  const slideIndex = Number(slide.dataset.slideIndex || 0);
+
+  const fallbackImage = document.createElement('img');
+  fallbackImage.src = FALLBACK_SLIDE_IMAGES[slideIndex % FALLBACK_SLIDE_IMAGES.length];
+  fallbackImage.alt = slide.querySelector('.carousel-slide-content h1, .carousel-slide-content h2, .carousel-slide-content h3')?.textContent?.trim() || 'Featured books';
+  fallbackImage.loading = 'lazy';
+  fallbackImage.decoding = 'async';
+  fallbackImage.addEventListener('error', () => applyFallbackVisual(slide, slideIndex));
+
+  imageColumn.textContent = '';
+  imageColumn.append(fallbackImage);
+  return true;
+}
+
 function showSlide(block, slideIndex = 0) {
   const slides = [...block.querySelectorAll('.carousel-slide')];
 
@@ -120,6 +167,24 @@ function createSlide(row, slideIndex, carouselId) {
     column.classList.add(
       `carousel-slide-${index === 0 ? 'image' : 'content'}`,
     );
+
+    if (index === 0) {
+      const image = column.querySelector('img');
+      if (image && isInvalidImageSource(image.getAttribute('src'))) {
+        image.remove();
+      }
+    }
+
+    if (index !== 0) {
+      column.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((heading) => {
+        const level = Number(heading.tagName.slice(1));
+        const normalizedHeading = document.createElement('h2');
+        normalizedHeading.className = heading.className;
+        normalizedHeading.classList.add(`carousel-heading-level-${Math.min(level, 3)}`);
+        normalizedHeading.innerHTML = heading.innerHTML;
+        heading.replaceWith(normalizedHeading);
+      });
+    }
 
     slide.append(column);
   });
@@ -245,6 +310,15 @@ export default function decorate(block) {
     image.loading = 'lazy';
     image.fetchPriority = 'low';
     image.decoding = 'async';
+  });
+
+  slides.forEach((slide, index) => {
+    const image = slide.querySelector('.carousel-slide-image img');
+    if (!image || isInvalidImageSource(image.getAttribute('src'))) {
+      if (!addFallbackImage(slide)) {
+        applyFallbackVisual(slide, index);
+      }
+    }
   });
 
   const shouldAutoPlay = block.dataset.autoplay !== 'false'

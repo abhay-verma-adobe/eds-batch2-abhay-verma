@@ -394,6 +394,10 @@ header nav .nav-tools .nav-tool-cart {
   position: relative;
 }
 
+header nav .nav-tools .nav-tool-cart-wrap {
+  position: relative;
+}
+
 header nav .nav-tools .nav-cart-badge {
   position: absolute;
   top: -4px;
@@ -409,6 +413,98 @@ header nav .nav-tools .nav-cart-badge {
   line-height: 16px;
   text-align: center;
   box-shadow: 0 0 0 1px #fff;
+}
+
+header nav .nav-tools .nav-mini-cart {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(320px, 85vw);
+  border: 1px solid #e6d6c3;
+  border-radius: 12px;
+  background: #fffaf3;
+  box-shadow: 0 14px 28px rgb(0 0 0 / 14%);
+  padding: 12px;
+  z-index: 35;
+}
+
+header nav .nav-tools .nav-mini-cart-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+header nav .nav-tools .nav-mini-cart-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+header nav .nav-tools .nav-mini-cart-item {
+  display: grid;
+  gap: 2px;
+}
+
+header nav .nav-tools .nav-mini-cart-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+header nav .nav-tools .nav-mini-cart-item-meta {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+header nav .nav-tools .nav-mini-cart-empty {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+header nav .nav-tools .nav-mini-cart-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eadfd1;
+  font-size: 13px;
+}
+
+header nav .nav-tools .nav-mini-cart-summary strong {
+  color: #3b6b35;
+  font-size: 15px;
+}
+
+header nav .nav-tools .nav-mini-cart-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+header nav .nav-tools .nav-mini-cart-link:any-link {
+  text-align: center;
+  border-radius: 999px;
+  padding: 8px 10px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+header nav .nav-tools .nav-mini-cart-link-secondary:any-link {
+  border: 1px solid #c8b49f;
+  color: #5b4332;
+  background: #fff;
+}
+
+header nav .nav-tools .nav-mini-cart-link-primary:any-link {
+  border: 1px solid #4f342b;
+  color: #fff7ec;
+  background: #4f342b;
 }
 
 header nav .nav-tools .nav-search {

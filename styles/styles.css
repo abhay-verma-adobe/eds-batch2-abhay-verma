@@ -100,16 +100,16 @@ body {
     26px 26px,
     46px 46px;
   background-position:
-    12% 92vh,
-    88% 112vh,
-    4% 42vh,
-    94% 66vh,
-    80% 150vh,
-    16% 190vh,
-    92% 230vh,
-    6% 270vh,
-    50% 310vh,
-    84% 340vh;
+    14% 138vh,
+    86% 168vh,
+    6% 204vh,
+    92% 236vh,
+    78% 268vh,
+    18% 304vh,
+    90% 340vh,
+    8% 376vh,
+    52% 412vh,
+    84% 448vh;
   color: var(--text-color);
   font-family: var(--body-font-family);
   font-size: var(--body-font-size-m);

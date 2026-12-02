@@ -5,6 +5,34 @@ export const ACCOUNT_PROFILE = {
   location: 'Pune, India',
 };
 
+const ACCOUNT_ADDRESS_STORAGE_KEY = 'booknest-account-addresses';
+const ACCOUNT_ADDRESSES = [
+  {
+    label: 'home',
+    type: 'Home',
+    'full-name': 'Abhay Verma',
+    street: '42, Koregaon Park Road',
+    city: 'Pune',
+    state: 'Maharashtra',
+    pincode: '411001',
+    country: 'India',
+    phone: '+91 98765 43210',
+    default: 'Yes',
+  },
+  {
+    label: 'office',
+    type: 'Office',
+    'full-name': 'Abhay Verma',
+    street: 'Block B, Hinjewadi Phase 2',
+    city: 'Pune',
+    state: 'Maharashtra',
+    pincode: '411057',
+    country: 'India',
+    phone: '+91 91234 56789',
+    default: 'No',
+  },
+];
+
 const ACCOUNT_ORDER_STORAGE_KEYS = [
   'booknest-orders',
   'booknest-order-history',
@@ -170,6 +198,22 @@ export function formatCurrency(value) {
   return `₹${Math.round(value).toLocaleString('en-IN')}`;
 }
 
+export function getAccountAddresses() {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem(ACCOUNT_ADDRESS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch {
+      // ignore malformed storage and use defaults
+    }
+  }
+
+  return ACCOUNT_ADDRESSES;
+}
+
 export function getAccountBasePrefix() {
-  return window.location.pathname.startsWith('/capstone') ? '/capstone' : '';
+  return '';
 }

@@ -5,6 +5,11 @@ import {
   resolveProductId,
   setCartItemQuantity,
 } from '../../scripts/cart.js';
+import {
+  getProductEntries,
+  loadProductRows,
+  resolveProductsSource,
+} from '../../scripts/products.js';
 
 function getProductPrice(product = {}) {
   const value = Number(product.price);
@@ -13,10 +18,6 @@ function getProductPrice(product = {}) {
 
 function formatCurrency(value) {
   return `₹${Math.round(value).toLocaleString('en-IN')}`;
-}
-
-function getBasePathPrefix() {
-  return window.location.pathname.startsWith('/capstone') ? '/capstone' : '';
 }
 
 function renderEmptyState(block, shopPath) {
@@ -32,33 +33,22 @@ function renderEmptyState(block, shopPath) {
 
 function getSourcePath(block) {
   const sourceLink = block.querySelector('a[href]');
-  return sourceLink ? sourceLink.href : '/capstone/products.json';
+  return resolveProductsSource(sourceLink);
 }
 
 export default async function decorate(block) {
   const sourcePath = getSourcePath(block);
-  const basePrefix = getBasePathPrefix();
-  const productListPath = `${basePrefix}/product-list`;
-  const detailsPath = `${basePrefix}/product-details`;
+  const continueShoppingPath = '/';
   const cartItems = getCartItems();
 
   block.textContent = '';
 
   if (!cartItems.length) {
-    renderEmptyState(block, productListPath);
+    renderEmptyState(block, continueShoppingPath);
     return;
   }
 
-  let allProducts = [];
-  try {
-    const response = await fetch(sourcePath);
-    if (response.ok) {
-      const json = await response.json();
-      allProducts = Array.isArray(json.data?.data) ? json.data.data : [];
-    }
-  } catch {
-    // Fall back to cart-stored product data when source lookup fails.
-  }
+  const allProducts = getProductEntries(await loadProductRows(sourcePath));
 
   const productsById = new Map();
   allProducts.forEach((product) => {
@@ -77,7 +67,7 @@ export default async function decorate(block) {
     block.textContent = '';
 
     if (!latestItems.length) {
-      renderEmptyState(block, productListPath);
+      renderEmptyState(block, continueShoppingPath);
       return;
     }
 
@@ -111,7 +101,7 @@ export default async function decorate(block) {
       const price = getProductPrice(product);
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
-      const productHref = `${detailsPath}?id=${encodeURIComponent(item.id)}`;
+      const productHref = product.path || item.product?.path || `/product-details?id=${encodeURIComponent(item.id)}`;
 
       const row = document.createElement('li');
       row.className = 'cart-item';
@@ -208,7 +198,7 @@ export default async function decorate(block) {
 
     const continueLink = document.createElement('a');
     continueLink.className = 'cart-continue-shopping';
-    continueLink.href = productListPath;
+    continueLink.href = continueShoppingPath;
     continueLink.textContent = '← Continue shopping';
 
     main.append(list, continueLink);
@@ -237,12 +227,12 @@ export default async function decorate(block) {
     checkoutButton.className = 'cart-checkout-btn';
     checkoutButton.textContent = 'Proceed to Checkout →';
     checkoutButton.addEventListener('click', () => {
-      window.location.href = `${basePrefix}/checkout`;
+      window.location.href = '/checkout';
     });
 
     const perks = document.createElement('ul');
     perks.className = 'cart-perks';
-    ['Free shipping on orders above ₹499', 'Secure & trusted payment', 'Easy 7-day returns'].forEach((text) => {
+    ['Secure & trusted payment', 'Easy 7-day returns'].forEach((text) => {
       const perk = document.createElement('li');
       perk.textContent = text;
       perks.append(perk);

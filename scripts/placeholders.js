@@ -1,28 +1,21 @@
-/**
- * Fetches placeholders from /placeholders.json.
- * @param {string} [prefix] Optional path prefix, defaults to the site root
- * @returns {Promise<object>} Placeholders as camelCased key/value pairs
- */
-export async function fetchPlaceholders(prefix = '') {
-  window.placeholders = window.placeholders || {};
-  const key = prefix || 'default';
-  if (!window.placeholders[key]) {
-    window.placeholders[key] = new Promise((resolve) => {
-      fetch(`${prefix}/placeholders.json`)
-        .then((resp) => (resp.ok ? resp.json() : {}))
-        .then((json) => {
-          const placeholders = {};
-          (json.data || []).forEach(({ Key, Text }) => {
-            if (!Key) return;
-            const camel = Key.replace(/-(.)/g, (_, c) => c.toUpperCase());
-            placeholders[camel] = Text;
-          });
-          resolve(placeholders);
-        })
-        .catch(() => resolve({}));
-    });
-  }
-  return window.placeholders[key];
-}
+let placeholdersPromise;
 
-export default fetchPlaceholders;
+export default async function fetchPlaceholders(prefix = '') {
+  if (!placeholdersPromise) {
+    placeholdersPromise = (async () => {
+      try {
+        const response = await fetch(`${prefix}/placeholders.json`);
+        if (!response.ok) return {};
+        const json = await response.json();
+        return (json?.data || []).reduce((acc, row) => {
+          if (!row?.Key) return acc;
+          acc[row.Key] = row.Text || '';
+          return acc;
+        }, {});
+      } catch {
+        return {};
+      }
+    })();
+  }
+  return placeholdersPromise;
+}

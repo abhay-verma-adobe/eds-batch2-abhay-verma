@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" role="img" aria-labelledby="t d">
+  <title id="t">Build Your Dream Library</title>
+  <desc id="d">Warm bookshelf illustration</desc>
+  <defs>
+    <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#4a2d1f"/>
+      <stop offset="55%" stop-color="#7a4528"/>
+      <stop offset="100%" stop-color="#b96b35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="700" fill="url(#g1)"/>
+  <circle cx="1280" cy="130" r="95" fill="#f3d9a8" opacity=".8"/>
+  <rect x="200" y="430" width="1200" height="36" rx="8" fill="#2f1e15" opacity=".8"/>
+  <rect x="300" y="280" width="68" height="150" fill="#d87f2f"/>
+  <rect x="375" y="260" width="64" height="170" fill="#f2bc67"/>
+  <rect x="444" y="245" width="56" height="185" fill="#7fa06e"/>
+  <rect x="508" y="270" width="66" height="160" fill="#c45a3d"/>
+  <rect x="582" y="295" width="70" height="135" fill="#4a6f8f"/>
+</svg>

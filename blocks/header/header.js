@@ -1,10 +1,38 @@
 import { decorateIcons, getMetadata } from '../../scripts/aem.js';
-import { CART_COUNT_STORAGE_KEY, CART_ITEMS_STORAGE_KEY, getCartCount } from '../../scripts/cart.js';
+import {
+  CART_COUNT_STORAGE_KEY,
+  CART_ITEMS_STORAGE_KEY,
+  getCartCount,
+  getCartItems,
+} from '../../scripts/cart.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
 const isSmallScreen = window.matchMedia('(max-width: 599px)');
+const SUPPORTED_CATEGORY_LINKS = [
+  { label: 'Fiction', href: '/category/fiction' },
+  { label: 'Non-Fiction', href: '/category/non-fiction' },
+  { label: 'Self-Help', href: '/category/self-help' },
+  { label: 'Children', href: '/category/children' },
+  { label: 'Business', href: '/category/business' },
+];
+
+function normalizeInternalPath(path) {
+  const normalizedPath = path.replace(/^\/capstone(?=\/|$)/, '') || '/';
+  if (/^\/(?:home|index)\/?$/.test(normalizedPath)) return '/';
+  return normalizedPath;
+}
+
+function normalizeInternalHref(href) {
+  try {
+    const url = new URL(href, window.location.origin);
+    if (url.origin !== window.location.origin) return href;
+    return `${normalizeInternalPath(url.pathname)}${url.search}${url.hash}`;
+  } catch {
+    return href;
+  }
+}
 
 /**
  * Closes the open nav dropdown (desktop) or the nav menu (mobile) on Escape
@@ -99,6 +127,21 @@ function bindNavDropdowns(navSections) {
       }
       button.setAttribute('aria-expanded', !expanded);
     });
+  });
+}
+
+function normalizeStandaloneCategoryLinks(navSections) {
+  const dropdownList = navSections?.querySelector(':scope .nav-drop-standalone > ul');
+  if (!dropdownList) return;
+
+  dropdownList.textContent = '';
+  SUPPORTED_CATEGORY_LINKS.forEach((item) => {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.textContent = item.label;
+    link.href = item.href;
+    li.append(link);
+    dropdownList.append(li);
   });
 }
 
@@ -234,6 +277,70 @@ function renderCartBadge(cartLink, count) {
   cartLink.setAttribute('aria-label', `Cart (${count} ${itemLabel})`);
 }
 
+function formatCurrency(value) {
+  return `₹${Math.round(value).toLocaleString('en-IN')}`;
+}
+
+function buildMiniCartItem(item) {
+  const row = document.createElement('li');
+  row.className = 'nav-mini-cart-item';
+
+  const title = document.createElement('span');
+  title.className = 'nav-mini-cart-item-title';
+  title.textContent = item.product?.title || item.id || 'Book';
+
+  const meta = document.createElement('span');
+  meta.className = 'nav-mini-cart-item-meta';
+  const quantity = Number(item.quantity) || 1;
+  const lineTotal = (Number(item.product?.price) || 0) * quantity;
+  meta.textContent = `Qty ${quantity} · ${formatCurrency(lineTotal)}`;
+
+  row.append(title, meta);
+  return row;
+}
+
+function createMiniCartPanel() {
+  const panel = document.createElement('div');
+  panel.className = 'nav-mini-cart';
+  panel.hidden = true;
+  panel.innerHTML = `
+    <p class="nav-mini-cart-title">Mini cart</p>
+    <ul class="nav-mini-cart-items"></ul>
+    <p class="nav-mini-cart-empty" hidden>Your cart is empty.</p>
+    <div class="nav-mini-cart-summary">
+      <span>Subtotal</span>
+      <strong class="nav-mini-cart-subtotal"></strong>
+    </div>
+    <div class="nav-mini-cart-actions">
+      <a class="nav-mini-cart-link nav-mini-cart-link-secondary" href="/cart">View cart</a>
+      <a class="nav-mini-cart-link nav-mini-cart-link-primary" href="/checkout">Checkout</a>
+    </div>
+  `;
+  return panel;
+}
+
+function renderMiniCart(panel) {
+  if (!panel) return;
+  const items = getCartItems();
+  const list = panel.querySelector('.nav-mini-cart-items');
+  const empty = panel.querySelector('.nav-mini-cart-empty');
+  const subtotal = panel.querySelector('.nav-mini-cart-subtotal');
+  if (!list || !empty || !subtotal) return;
+
+  list.textContent = '';
+  const visibleItems = items.slice(0, 3);
+  visibleItems.forEach((item) => list.append(buildMiniCartItem(item)));
+  empty.hidden = items.length > 0;
+  list.hidden = items.length === 0;
+
+  const total = items.reduce((sum, item) => {
+    const quantity = Number(item.quantity) || 1;
+    const price = Number(item.product?.price) || 0;
+    return sum + (quantity * price);
+  }, 0);
+  subtotal.textContent = formatCurrency(total);
+}
+
 function decorateNavTools(navTools) {
   if (!navTools) return;
   const toolLabels = {
@@ -245,7 +352,7 @@ function decorateNavTools(navTools) {
     const toolType = getToolType(link.textContent.trim());
     if (!toolType) return;
     if (toolType === 'search') {
-      const actionPath = `${window.location.pathname.startsWith('/capstone') ? '/capstone' : ''}/product-list`;
+      const actionPath = '/category/all';
       const form = createNavSearchForm(actionPath);
       setupMobileSearchOverlay(form, actionPath);
       const container = link.closest('p');
@@ -267,15 +374,52 @@ function decorateNavTools(navTools) {
 
   const cartLink = navTools.querySelector('.nav-tool-cart');
   if (!cartLink) return;
+  cartLink.parentElement?.classList.add('nav-tool-cart-wrap');
+
+  const miniCartPanel = createMiniCartPanel();
+  cartLink.parentElement?.append(miniCartPanel);
+
+  const closeMiniCart = () => {
+    miniCartPanel.hidden = true;
+    cartLink.setAttribute('aria-expanded', 'false');
+  };
+  const openMiniCart = () => {
+    renderMiniCart(miniCartPanel);
+    miniCartPanel.hidden = false;
+    cartLink.setAttribute('aria-expanded', 'true');
+  };
+
+  cartLink.setAttribute('aria-haspopup', 'dialog');
+  cartLink.setAttribute('aria-expanded', 'false');
+  cartLink.addEventListener('click', (event) => {
+    if (!isDesktop.matches) return;
+    event.preventDefault();
+    if (miniCartPanel.hidden) openMiniCart();
+    else closeMiniCart();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (miniCartPanel.hidden) return;
+    const { target } = event;
+    if (!(target instanceof Node)) return;
+    if (miniCartPanel.contains(target) || cartLink.contains(target)) return;
+    closeMiniCart();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Escape') closeMiniCart();
+  });
 
   renderCartBadge(cartLink, getCartCount());
+  renderMiniCart(miniCartPanel);
   window.addEventListener('cart-count-updated', (event) => {
     const updatedCount = Number.parseInt(event.detail?.count, 10);
     renderCartBadge(cartLink, Number.isNaN(updatedCount) ? getCartCount() : updatedCount);
+    renderMiniCart(miniCartPanel);
   });
   window.addEventListener('storage', (event) => {
     if (event.key !== CART_COUNT_STORAGE_KEY && event.key !== CART_ITEMS_STORAGE_KEY) return;
     renderCartBadge(cartLink, getCartCount());
+    renderMiniCart(miniCartPanel);
   });
 }
 
@@ -301,6 +445,10 @@ export default async function decorate(block) {
     if (section) section.classList.add(`nav-${c}`);
   });
 
+  nav.querySelectorAll('a[href]').forEach((link) => {
+    link.href = normalizeInternalHref(link.href);
+  });
+
   const navBrand = nav.querySelector('.nav-brand');
   const brandLink = navBrand.querySelector('a[href]');
   if (brandLink) {
@@ -316,6 +464,7 @@ export default async function decorate(block) {
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) {
     promoteStandaloneCategoryDropdown(navSections);
+    normalizeStandaloneCategoryLinks(navSections);
 
     navSections.querySelectorAll(':scope .default-content-wrapper > p > a').forEach((link) => {
       link.classList.add('nav-section-link');

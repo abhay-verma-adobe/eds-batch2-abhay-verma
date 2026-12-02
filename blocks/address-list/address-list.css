@@ -1,0 +1,73 @@
+.address-list .address-list-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.address-list .address-list-card {
+  border: 1px solid rgb(160 118 92 / 25%);
+  border-radius: 14px;
+  padding: 16px;
+  background: linear-gradient(180deg, #fff 0%, #fffaf3 100%);
+  box-shadow: 0 8px 20px rgb(102 65 42 / 10%);
+}
+
+.address-list .address-list-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.address-list .address-list-title {
+  margin: 0;
+  color: var(--booknest-warm-espresso);
+  font-family: var(--body-font-family);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.address-list .address-list-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(84 134 63 / 38%);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background-color: rgb(84 134 63 / 12%);
+  color: #35572a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.address-list .address-list-body p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.address-list .address-list-name {
+  margin-bottom: 6px;
+  color: var(--booknest-charcoal);
+  font-weight: 700;
+}
+
+.address-list .address-list-line {
+  color: rgb(58 58 58 / 95%);
+  font-size: 0.95rem;
+}
+
+.address-list .address-list-line + .address-list-line {
+  margin-top: 2px;
+}
+
+@media (width <= 600px) {
+  .address-list .address-list-card {
+    border-radius: 12px;
+    padding: 14px;
+  }
+}

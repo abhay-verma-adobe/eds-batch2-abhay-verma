@@ -1,0 +1,89 @@
+.account-address {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+.account-address-card {
+  border: 1px solid #dbc7af;
+  border-radius: 12px;
+  background: #f6eee1;
+  padding: 14px;
+}
+
+.account-address-title {
+  margin: 0 0 10px;
+  font-family: var(--body-font-family);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--booknest-charcoal);
+}
+
+.account-address-back:any-link {
+  display: inline-flex;
+  margin-bottom: 10px;
+  color: var(--booknest-autumn-rust);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-address-list {
+  display: grid;
+  gap: 10px;
+}
+
+.account-address-item {
+  border: 1px solid #dcc8b0;
+  border-radius: 10px;
+  background: #f9f1e5;
+  padding: 10px;
+}
+
+.account-address-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.account-address-type {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--booknest-charcoal);
+}
+
+.account-address-default {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--booknest-soft-beige);
+  color: var(--booknest-autumn-rust);
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.account-address-name,
+.account-address-line,
+.account-address-phone {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgb(47 47 47 / 86%);
+}
+
+.account-address-line,
+.account-address-phone {
+  margin-top: 2px;
+}
+
+.account-address-empty {
+  margin: 0;
+  color: rgb(47 47 47 / 72%);
+}
+
+@media (width <= 600px) {
+  .account-address {
+    padding: 0 12px 18px;
+  }
+}

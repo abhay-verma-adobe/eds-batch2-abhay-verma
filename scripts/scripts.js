@@ -73,6 +73,79 @@ function buildWidgetAutoBlocks(main) {
   });
 }
 
+const PRODUCT_SOURCE_PATH = '/query-index.json';
+
+function getNormalizedPathname() {
+  return window.location.pathname.replace(/\/+$/, '') || '/';
+}
+
+function isActiveMain(main) {
+  return document.contains(main) && main === document.querySelector('main');
+}
+
+function createSourceLink(href) {
+  const sourceLink = document.createElement('a');
+  sourceLink.href = href;
+  sourceLink.textContent = sourceLink.href;
+  return sourceLink;
+}
+
+function injectRouteBlock(main, {
+  routeMatcher,
+  blockName,
+  existingSelector,
+  clearMain = false,
+  sourceHref = '',
+}) {
+  if (!isActiveMain(main) || !routeMatcher(getNormalizedPathname())) return;
+  if (existingSelector && main.querySelector(existingSelector)) return;
+
+  const blockContent = sourceHref ? { elems: [createSourceLink(sourceHref)] } : '';
+  const autoBlock = buildBlock(blockName, blockContent);
+  const section = document.createElement('div');
+  section.append(autoBlock);
+
+  if (clearMain) main.textContent = '';
+  main.append(section);
+}
+
+function buildCategoryAutoBlocks(main) {
+  injectRouteBlock(main, {
+    routeMatcher: (path) => /^\/category\/[^/]+$/.test(path),
+    blockName: 'product-list',
+    existingSelector: '.product-list',
+    sourceHref: PRODUCT_SOURCE_PATH,
+  });
+}
+
+function buildProductDetailsAutoBlocks(main) {
+  injectRouteBlock(main, {
+    routeMatcher: (path) => /^\/products\/[^/]+\/[^/]+$/.test(path),
+    blockName: 'product-list',
+    existingSelector: '.product-list',
+    clearMain: true,
+    sourceHref: PRODUCT_SOURCE_PATH,
+  });
+}
+
+function buildWishlistAutoBlocks(main) {
+  injectRouteBlock(main, {
+    routeMatcher: (path) => path === '/wishlist',
+    blockName: 'wishlist',
+    existingSelector: '.wishlist',
+    sourceHref: PRODUCT_SOURCE_PATH,
+  });
+}
+
+function buildAccountOrdersAutoBlocks(main) {
+  injectRouteBlock(main, {
+    routeMatcher: (path) => path === '/account/orders' || path === '/account-orders',
+    blockName: 'account-orders',
+    existingSelector: '.account-orders',
+    clearMain: true,
+  });
+}
+
 /**
  * Builds all synthetic blocks in a container element.
  * @param {Element} main The container element
@@ -97,6 +170,10 @@ function buildAutoBlocks(main) {
       });
     }
     buildWidgetAutoBlocks(main);
+    buildCategoryAutoBlocks(main);
+    buildProductDetailsAutoBlocks(main);
+    buildWishlistAutoBlocks(main);
+    buildAccountOrdersAutoBlocks(main);
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Auto Blocking failed', error);

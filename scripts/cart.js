@@ -40,6 +40,7 @@ function sanitizeProductSnapshot(product = {}) {
     author: `${product.author || ''}`.trim(),
     category: `${product.category || ''}`.trim(),
     image: `${product.image || ''}`.trim(),
+    path: `${product.path || ''}`.trim(),
     price: Number.isFinite(priceValue) ? priceValue : 0,
   };
 }

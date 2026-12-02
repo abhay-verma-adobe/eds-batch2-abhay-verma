@@ -7,6 +7,19 @@
   padding: 22px 20px 46px;
   color: var(--booknest-warm-espresso);
   background: #faf4eb;
+  background-image:
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-rust.svg');
+  background-repeat: no-repeat;
+  background-size:
+    46px 46px,
+    28px 28px,
+    34px 34px;
+  background-position:
+    2% 20%,
+    96% 52%,
+    6% 88%;
 }
 
 .account-overview .account-overview-view {
@@ -49,7 +62,7 @@
   padding: 14px 18px;
   border: 1px solid #ddcbb5;
   border-radius: 14px;
-  background: linear-gradient(180deg, #f6eee2 0%, #f1e7da 100%);
+  background: #f1e7da;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
@@ -113,7 +126,7 @@
   border: 1px solid #dbc7af;
   border-radius: 12px;
   background: #f6eee1;
-  box-shadow: 0 3px 10px rgb(62 39 35 / 5%);
+  box-shadow: none;
 }
 
 .account-overview .account-card-title {

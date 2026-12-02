@@ -2,10 +2,6 @@ import { getMetadata } from '../../scripts/aem.js';
 
 const LABEL_OVERRIDES = { faqs: 'FAQs' };
 
-function getBasePrefix() {
-  return window.location.pathname.startsWith('/capstone') ? '/capstone' : '';
-}
-
 function toLabel(path) {
   const slug = path.replace(/^\//, '');
   return LABEL_OVERRIDES[slug] || slug.charAt(0).toUpperCase() + slug.slice(1);
@@ -39,7 +35,7 @@ function groupRows(rows) {
     if (anchor) {
       group.links.push({ href: anchor.getAttribute('href'), label: anchor.textContent.trim() });
     } else {
-      group.links.push({ href: `${getBasePrefix()}${text}`, label: toLabel(text) });
+      group.links.push({ href: text, label: toLabel(text) });
     }
   });
   return groups;
@@ -77,7 +73,7 @@ function buildBranding() {
   brand.className = 'footer-branding';
 
   const brandLink = document.createElement('a');
-  brandLink.href = `${getBasePrefix()}/home`;
+  brandLink.href = '/';
   brandLink.className = 'footer-brand-link';
 
   const brandLogo = document.createElement('img');
@@ -97,7 +93,7 @@ function buildBranding() {
  */
 export default async function decorate(block) {
   const footerMeta = getMetadata('footer');
-  const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : `${getBasePrefix()}/footer`;
+  const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
 
   const resp = await fetch(`${footerPath}.plain.html`);
   if (!resp.ok) return;

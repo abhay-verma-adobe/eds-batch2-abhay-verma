@@ -1,7 +1,6 @@
 import {
   formatCurrency,
   formatOrderDate,
-  getAccountBasePrefix,
   getAccountOrders,
 } from '../../scripts/account.js';
 
@@ -91,6 +90,9 @@ function createItemPreviewCard(item) {
     image.alt = item.title || 'Book cover';
     image.loading = 'lazy';
     image.decoding = 'async';
+    image.fetchPriority = 'low';
+    image.width = 46;
+    image.height = 64;
     preview.append(image);
     return preview;
   }
@@ -126,18 +128,21 @@ function createItemsPreview(items = []) {
   return container;
 }
 
-function createOrderCard(order) {
+function getDetailsId(orderId) {
+  return `account-order-details-${`${orderId || ''}`.replace(/[^a-z0-9_-]+/gi, '-').toLowerCase()}`;
+}
+
+function createOrderCard(order, detailsItemsMap) {
   const card = document.createElement('article');
   card.className = 'account-order-card';
   card.id = order.orderId;
 
-  const statusKey = getStatusKey(order.status);
-  card.dataset.status = statusKey;
+  card.dataset.status = order.statusKey;
 
   const top = document.createElement('div');
   top.className = 'account-order-top';
 
-  const title = document.createElement('h3');
+  const title = document.createElement('h2');
   title.className = 'account-order-id';
   title.textContent = `Order #${order.orderId}`;
 
@@ -153,7 +158,7 @@ function createOrderCard(order) {
 
   const statusZone = document.createElement('div');
   statusZone.className = 'account-order-status-zone';
-  statusZone.append(createStatusBadge(order.status), createProgressTracker(statusKey));
+  statusZone.append(createStatusBadge(order.status), createProgressTracker(order.statusKey));
 
   const actions = document.createElement('div');
   actions.className = 'account-order-actions';
@@ -162,17 +167,14 @@ function createOrderCard(order) {
   viewButton.type = 'button';
   viewButton.className = 'account-order-view-btn';
   viewButton.textContent = 'View details';
+  viewButton.setAttribute('aria-expanded', 'false');
 
   const details = document.createElement('div');
+  details.id = getDetailsId(order.orderId);
   details.className = 'account-order-details';
   details.hidden = true;
-  details.append(createItemsList(order.items));
-
-  viewButton.addEventListener('click', () => {
-    const isHidden = details.hidden;
-    details.hidden = !isHidden;
-    viewButton.textContent = isHidden ? 'Hide details' : 'View details';
-  });
+  detailsItemsMap.set(details, order.items || []);
+  viewButton.setAttribute('aria-controls', details.id);
 
   actions.append(viewButton);
 
@@ -183,7 +185,7 @@ function createOrderCard(order) {
 function sortOrders(orders, sortBy) {
   const list = [...orders];
   if (sortBy === 'oldest') {
-    return list.sort((first, second) => new Date(first.date) - new Date(second.date));
+    return list.sort((first, second) => first.dateSortValue - second.dateSortValue);
   }
   if (sortBy === 'amount-high') {
     return list.sort((first, second) => second.total - first.total);
@@ -191,24 +193,24 @@ function sortOrders(orders, sortBy) {
   if (sortBy === 'amount-low') {
     return list.sort((first, second) => first.total - second.total);
   }
-  return list.sort((first, second) => new Date(second.date) - new Date(first.date));
+  return list.sort((first, second) => second.dateSortValue - first.dateSortValue);
 }
 
 function filterOrders(orders, { searchTerm, statusFilter }) {
   return orders.filter((order) => {
-    const matchesStatus = statusFilter === 'all' || getStatusKey(order.status) === statusFilter;
+    const matchesStatus = statusFilter === 'all' || order.statusKey === statusFilter;
     if (!matchesStatus) return false;
 
     if (!searchTerm) return true;
 
     const query = searchTerm.toLowerCase();
-    const inOrderId = `${order.orderId}`.toLowerCase().includes(query);
-    const inItems = (order.items || []).some((item) => `${item.title || ''}`.toLowerCase().includes(query));
-    return inOrderId || inItems;
+    return order.searchableText.includes(query);
   });
 }
 
 export default function decorate(block) {
+  document.body.classList.add('account-orders-page');
+
   const renderedBlock = document.querySelector('.account-orders.block[data-orders-rendered="true"]');
   if (renderedBlock && renderedBlock !== block) {
     block.textContent = '';
@@ -217,17 +219,22 @@ export default function decorate(block) {
   }
   block.dataset.ordersRendered = 'true';
 
-  const prefix = getAccountBasePrefix();
-  const orders = getAccountOrders();
+  const orders = getAccountOrders().map((order) => {
+    const dateSortValue = Date.parse(`${order.date}T00:00:00`);
+    return {
+      ...order,
+      statusKey: getStatusKey(order.status),
+      dateSortValue: Number.isNaN(dateSortValue) ? 0 : dateSortValue,
+      searchableText: [
+        `${order.orderId || ''}`,
+        ...(order.items || []).map((item) => `${item.title || ''}`),
+      ].join(' ').toLowerCase(),
+    };
+  });
 
   block.textContent = '';
   const wrapper = document.createElement('div');
   wrapper.className = 'account-orders-view';
-
-  const back = document.createElement('a');
-  back.className = 'account-back-link';
-  back.href = `${prefix}/account`;
-  back.textContent = '← Back to account';
 
   const heading = document.createElement('h1');
   heading.className = 'account-title';
@@ -237,7 +244,7 @@ export default function decorate(block) {
   subtitle.className = 'account-subtitle';
   subtitle.textContent = 'Select an order to see the books in it.';
 
-  wrapper.append(back, heading, subtitle);
+  wrapper.append(heading, subtitle);
 
   if (!orders.length) {
     const empty = document.createElement('p');
@@ -297,33 +304,81 @@ export default function decorate(block) {
   const list = document.createElement('div');
   list.className = 'account-orders-list';
   card.append(list);
+  const detailsItemsMap = new WeakMap();
+  const noResult = document.createElement('p');
+  noResult.className = 'account-empty';
+  noResult.textContent = 'No orders match your filters.';
 
-  const renderCards = () => {
-    const filtered = filterOrders(orders, {
+  const cardByOrderId = new Map();
+  const orderModels = orders;
+  let deferredRenderTimer = 0;
+
+  const renderOrderCards = (sortedOrders) => {
+    const fragment = document.createDocumentFragment();
+    sortedOrders.forEach((order) => {
+      let cardNode = cardByOrderId.get(order.orderId);
+      if (!cardNode) {
+        cardNode = createOrderCard(order, detailsItemsMap);
+        cardByOrderId.set(order.orderId, cardNode);
+      }
+      fragment.append(cardNode);
+    });
+    list.replaceChildren(fragment);
+  };
+
+  const renderCards = ({ deferLargeList = false } = {}) => {
+    window.clearTimeout(deferredRenderTimer);
+    const filtered = filterOrders(orderModels, {
       searchTerm: search.value.trim(),
       statusFilter: statusFilter.value,
     });
     const sorted = sortOrders(filtered, sort.value);
 
-    list.textContent = '';
     if (!sorted.length) {
-      const noResult = document.createElement('p');
-      noResult.className = 'account-empty';
-      noResult.textContent = 'No orders match your filters.';
-      list.append(noResult);
+      list.replaceChildren(noResult);
       return;
     }
 
-    sorted.forEach((order) => {
-      list.append(createOrderCard(order));
-    });
+    if (deferLargeList && sorted.length > 2) {
+      renderOrderCards(sorted.slice(0, 2));
+      deferredRenderTimer = window.setTimeout(() => {
+        renderOrderCards(sorted);
+      }, 0);
+      return;
+    }
+
+    renderOrderCards(sorted);
   };
 
-  search.addEventListener('input', renderCards);
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('.account-order-view-btn');
+    if (!button || !list.contains(button)) return;
+
+    const detailsId = button.getAttribute('aria-controls');
+    if (!detailsId) return;
+
+    const details = document.getElementById(detailsId);
+    if (!details) return;
+
+    const willOpen = details.hidden;
+    if (willOpen && !details.hasChildNodes()) {
+      details.append(createItemsList(detailsItemsMap.get(details)));
+    }
+
+    details.hidden = !willOpen;
+    button.textContent = willOpen ? 'Hide details' : 'View details';
+    button.setAttribute('aria-expanded', `${willOpen}`);
+  });
+
+  let searchTimer = 0;
+  search.addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(renderCards, 120);
+  });
   statusFilter.addEventListener('change', renderCards);
   sort.addEventListener('change', renderCards);
 
-  renderCards();
+  renderCards({ deferLargeList: true });
   wrapper.append(controls, card);
   block.append(wrapper);
 }

@@ -4,10 +4,11 @@ import {
   resolveProductId,
 } from '../../scripts/cart.js';
 import { addAccountOrder } from '../../scripts/account.js';
-
-function getBasePathPrefix() {
-  return window.location.pathname.startsWith('/capstone') ? '/capstone' : '';
-}
+import {
+  getProductEntries,
+  loadProductRows,
+  resolveProductsSource,
+} from '../../scripts/products.js';
 
 function getProductPrice(product = {}) {
   const value = Number(product.price);
@@ -20,18 +21,7 @@ function formatCurrency(value) {
 
 function getSourcePath(block) {
   const sourceLink = block.querySelector('a[href]');
-  return sourceLink ? sourceLink.href : '/capstone/products.json';
-}
-
-async function loadProducts(sourcePath) {
-  try {
-    const response = await fetch(sourcePath);
-    if (!response.ok) return [];
-    const json = await response.json();
-    return Array.isArray(json.data?.data) ? json.data.data : [];
-  } catch {
-    return [];
-  }
+  return resolveProductsSource(sourceLink);
 }
 
 function createLink(href, text, className) {
@@ -112,8 +102,8 @@ function renderConfirmation(block, productListPath) {
 }
 
 export default async function decorate(block) {
-  const productListPath = `${getBasePathPrefix()}/product-list`;
-  const products = await loadProducts(getSourcePath(block));
+  const productListPath = '/category/all';
+  const products = getProductEntries(await loadProductRows(getSourcePath(block)));
   const productsById = new Map();
   products.forEach((product) => {
     const id = resolveProductId(product);

@@ -7,23 +7,24 @@
   padding: 26px 20px 56px;
   color: var(--booknest-warm-espresso);
   background: #faf4eb;
+  background-image:
+    url('/icons/maple-leaf-rust.svg'),
+    url('/icons/maple-leaf-orange.svg'),
+    url('/icons/maple-leaf-rust.svg');
+  background-repeat: no-repeat;
+  background-size:
+    46px 46px,
+    30px 30px,
+    36px 36px;
+  background-position:
+    3% 16%,
+    97% 48%,
+    8% 84%;
 }
 
 .account-orders .account-orders-view {
   max-width: 1060px;
   margin: 0 auto;
-}
-
-.account-orders .account-back-link {
-  display: inline-block;
-  margin-bottom: 12px;
-  color: var(--booknest-olive-leaf);
-  font-weight: 700;
-}
-
-.account-orders .account-back-link:hover,
-.account-orders .account-back-link:focus-visible {
-  color: var(--booknest-autumn-rust);
 }
 
 .account-orders .account-title {
@@ -111,6 +112,8 @@
   border: 1px solid #deccb3;
   border-radius: 12px;
   padding: 12px;
+  content-visibility: auto;
+  contain-intrinsic-size: 150px;
 }
 
 .account-orders .account-order-id {
@@ -136,7 +139,7 @@
   height: 64px;
   border-radius: 8px;
   border: 1px solid #e9d7c4;
-  background: linear-gradient(180deg, #fffdf8 0%, #fdf3e7 100%);
+  background: #fdf3e7;
   display: flex;
   align-items: center;
   justify-content: center;
