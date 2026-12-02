@@ -144,3 +144,4 @@ export function removeCartItem(id) {
   const items = getCartItems().filter((item) => item.id !== safeId);
   return persistCart(items);
 }
+// sync

@@ -340,3 +340,4 @@ export default function decorate(block) {
 
   queueNextSlide();
 }
+// sync
